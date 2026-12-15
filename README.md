@@ -2,7 +2,7 @@
 
 **Expands FUJIFILM X100VI capabilities on Windows 11 — wireless Live View "tethering", remote Photo & Video control, and SD card gallery over Bluetooth and Wi-Fi.**
 
-Like FUJIFILM XApp for Android/iOS, rebuilt natively for Windows with extra desktop tools. No phone, no Android emulator, no complicated setup — just download one file and connect.
+Like FUJIFILM XApp for Android/iOS, rebuilt natively for Windows with extra desktop tools. While Fujifilm limits the X100VI quite heavily on desktop, I'm trying to implement every possible feature to deliver the best wireless tethering experience the camera allows. No phone, no Android emulator, no complicated setup — just download one file and connect.
 
 **Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
 
