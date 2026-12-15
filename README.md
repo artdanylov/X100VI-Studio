@@ -6,6 +6,8 @@ While Fujifilm limits the X100VI quite heavily on desktop, I'm trying to impleme
 
 **Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
 
+<a href='https://ko-fi.com/Y0K82CGY6R' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi6.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
+
 ---
 
 ## What It Does
