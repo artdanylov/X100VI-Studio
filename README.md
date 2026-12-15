@@ -4,7 +4,7 @@
 
 While Fujifilm limits the X100VI quite heavily on desktop, I'm trying to implement every possible feature to deliver the best wireless tethering experience the camera allows.
 
-**Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
+**Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com)) · [Buy me a coffee](https://artdanylov.com/donate)
 
 ---
 
