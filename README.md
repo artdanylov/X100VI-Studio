@@ -26,11 +26,6 @@ Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired de
 - **Rate Photos on Camera:** Assign `1–5★` star ratings directly onto your X100VI SD card.
 - **Easy Import:** Download full-resolution files, fast previews, or sync only new shots in one click.
 
-### ✨ Made to Be Simple
-- **One Single File:** No installer — just unzip and run `X100VI_Studio.exe`. Choose **Live View & Shoot** or **Gallery & Import** when it opens.
-- **Automatic Time & Location:** Syncs your camera's clock and Windows GPS location automatically over Bluetooth — with a simple **`Hide Windows geotag`** checkbox if you prefer privacy.
-- **Automatic Updates:** Checks for new versions on startup and updates in one click without losing your settings.
-
 ### Coming Soon
 - **Automation Suite** (Timelapse / Holy Grail, Timed Bulb for Astro & ND filters, Extended HDR & 20-Film-Sim Bracketing, Motion & Focus Traps)
 - **Visual Fuji Recipe Studio & USB RAW Converter**
