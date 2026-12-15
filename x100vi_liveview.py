@@ -946,7 +946,7 @@ class LiveViewWindow(BaseCameraWindow):
             self.lbl_ro_mframe.setText(f"{ar_txt} ({100 - mf.alpha}% mask)")
         self.lv.movie_crop_frame = mf.as_tuple() if (p.movie_mode and mf is not None and mf.is_active) else None
         st = p.af_status
-        col = {2: OK, 3: ERR, 1: WARN}.get(st, "#8a919c")
+        col = {2: OK, 3: ERR, 1: WARN}.get(st, "#7a7a7a")
         self.lbl_af_status.setText(f"<span style='color:{col}'>AF {format_af_status(st) if st else 'idle'}</span>")
         self.lv.af_cols, self.lv.af_rows = p.focus_grid
         if p.focus_point != self._last_cam_fp:

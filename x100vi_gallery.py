@@ -24,6 +24,7 @@ class GalleryWindow(BaseCameraWindow):
         self._gallery_thread: GalleryLoaderThread | None = None
         self._dl_thread: DownloadThread | None = None
         self._gallery_items: dict[int, tuple[PtpObjectInfo, bytes]] = {}
+        self._current_preview_pix: QtGui.QPixmap | None = None
         super().__init__()
         self.lbl_fps.setText("Gallery: idle")
 
@@ -97,11 +98,15 @@ class GalleryWindow(BaseCameraWindow):
         split.addWidget(self.gal_list)
 
         side = Card("Selected")
-        side.setMaximumWidth(390)
+        side.setMinimumWidth(420)
         self.gal_preview = QtWidgets.QLabel("Select an image")
         self.gal_preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        self.gal_preview.setMinimumSize(320, 240)
-        self.gal_preview.setStyleSheet("background:#0f1114; border-radius:8px; color:#6c737e;")
+        self.gal_preview.setMinimumSize(400, 360)
+        self.gal_preview.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Ignored,
+            QtWidgets.QSizePolicy.Policy.Expanding,
+        )
+        self.gal_preview.setStyleSheet("background:#060606; border-radius:8px; color:#7a7a7a;")
         self.gal_meta = label("No selection", "muted")
         self.gal_meta.setWordWrap(True)
         self.gal_meta.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -125,16 +130,18 @@ class GalleryWindow(BaseCameraWindow):
         self.btn_edit_recipe = button("🎞 Open in Recipe Studio (USB RAW)…", "Open downloaded .RAF in Fuji Recipe Studio")
         self.btn_edit_recipe.setVisible(False)
         self.btn_edit_recipe.clicked.connect(self._open_selected_in_recipe_studio)
-        side.body.addWidget(self.gal_preview)
+        side.body.addWidget(self.gal_preview, 1)
         side.body.addWidget(self.gal_meta)
         side.body.addLayout(rate_row)
         side.body.addWidget(self.dl_progress)
         side.body.addWidget(self.dl_label)
         side.body.addWidget(self.btn_open_file)
         side.body.addWidget(self.btn_edit_recipe)
-        side.body.addStretch(1)
         split.addWidget(side)
-        split.setStretchFactor(0, 1)
+        split.setStretchFactor(0, 5)
+        split.setStretchFactor(1, 4)
+        split.setSizes([720, 560])
+        split.splitterMoved.connect(lambda _pos, _idx: self._update_preview_pixmap())
         v.addWidget(split, 1)
 
         self.btn_gal_load.clicked.connect(self.load_gallery_async)
@@ -275,8 +282,30 @@ class GalleryWindow(BaseCameraWindow):
         self.gal_list.addItem(item)
         item.setHidden(not self._matches_filter(oi))
 
+    def _update_preview_pixmap(self) -> None:
+        pix = self._current_preview_pix
+        if pix is None or pix.isNull():
+            return
+        sz = self.gal_preview.size()
+        if sz.width() <= 4 or sz.height() <= 4:
+            return
+        self.gal_preview.setPixmap(
+            pix.scaled(
+                sz,
+                QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                QtCore.Qt.TransformationMode.SmoothTransformation,
+            )
+        )
+
+    def resizeEvent(self, event: QtGui.QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._update_preview_pixmap()
+
     def on_gallery_item_selected(self, current: QtWidgets.QListWidgetItem | None, _prev: object) -> None:
         if current is None:
+            self._current_preview_pix = None
+            self.gal_preview.clear()
+            self.gal_preview.setText("Select an image")
             for b in self.rating_btns:
                 b.setChecked(False)
             self.btn_edit_recipe.setVisible(False)
@@ -293,18 +322,15 @@ class GalleryWindow(BaseCameraWindow):
             if not pix.isNull() and oi.rotation_deg:
                 pix = pix.transformed(QtGui.QTransform().rotate(oi.rotation_deg), QtCore.Qt.TransformationMode.SmoothTransformation)
         if not pix.isNull():
-            self.gal_preview.setPixmap(
-                pix.scaled(
-                    self.gal_preview.size(),
-                    QtCore.Qt.AspectRatioMode.KeepAspectRatio,
-                    QtCore.Qt.TransformationMode.SmoothTransformation,
-                )
-            )
+            self._current_preview_pix = pix
+            self._update_preview_pixmap()
         else:
+            self._current_preview_pix = None
+            self.gal_preview.clear()
             self.gal_preview.setText("No preview (RAW / video)")
         stars_html = ("★" * oi.rating + "☆" * (5 - oi.rating)) if oi.rating else "Unrated (☆)"
         self.gal_meta.setText(
-            f"<b>{oi.filename}</b><br>Rating: <span style='color:#e0a526'>{stars_html}</span><br>"
+            f"<b>{oi.filename}</b><br>Rating: <span style='color:#ff9149'>{stars_html}</span><br>"
             f"Size: {oi.compressed_size / 1048576:.2f} MB<br>"
             f"Resolution: {oi.img_width} x {oi.img_height}<br>Date: {oi.date_created}<br>Handle: 0x{oi.handle:08X}"
             + (f"<br><span style='color:{OK}'>Downloaded</span>" if local.exists() else "")

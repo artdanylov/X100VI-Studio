@@ -166,7 +166,7 @@ class RecipeStudioDialog(QtWidgets.QDialog):
         )
         self.preview_lbl.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setMinimumSize(520, 380)
-        self.preview_lbl.setStyleSheet("background:#0b0d10; border:1px solid #262a31; border-radius:10px; color:#7c8490; padding:16px;")
+        self.preview_lbl.setStyleSheet("background:#080808; border:none; border-radius:10px; color:#7a7a7a; padding:16px;")
         lv.addWidget(self.preview_lbl, 1)
 
         act_row = QtWidgets.QHBoxLayout()

@@ -1,76 +1,133 @@
-"""Custom widgets + dark theme for the X100VI Studio Remote."""
+"""Custom widgets + dark theme for X100VI Studio (matching artdanylov.com)."""
 
 from __future__ import annotations
+
+import ctypes
+import sys
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from focus_assist import FocusAnalysis
 
-ACCENT = "#e0a526"  # Fuji-ish amber
+# Color theme (matching artdanylov.com / HeadCamLink: unified deep obsidian + burnt orange, no divider lines)
+BG_ROOT = "#0a0a0a"
+BG_HEADER = "#0a0a0a"
+BG_CARD = "#0a0a0a"
+BG_INPUT = "#161616"
+BG_WELL = "#060606"
+BG_BTN = "#1a1a1a"
+BG_BTN_HOVER = "#252525"
+BG_BTN_PRESSED = "#121212"
+BORDER = "#1c1c1c"
+BORDER_INPUT = "#262626"
+BORDER_HOVER = "#383838"
+FG_PRIMARY = "#ededed"
+FG_BRIGHT = "#ffffff"
+FG_SECONDARY = "#b4b4b4"
+FG_MUTED = "#7a7a7a"
+
+ACCENT = "#e85d1a"
+ACCENT_HOVER = "#ff6e2e"
+ACCENT_PRESSED = "#c94d12"
+ACCENT_LIGHT = "#ff9149"
+ACCENT_TINT = "#2e1305"
 OK = "#3ecf6e"
-WARN = "#f0b429"
-ERR = "#ef5350"
-IDLE = "#5d6470"
+WARN = "#ff9149"
+ERR = "#d6433c"
+IDLE = "#7a7a7a"
+
+
+def apply_dark_titlebar(window: QtWidgets.QWidget) -> None:
+    """Enable dark mode title bar on Windows 10/11."""
+    if sys.platform != "win32":
+        return
+    try:
+        hwnd = int(window.winId())
+        if not hwnd:
+            return
+        dark = ctypes.c_int(1)
+        # DWMWA_USE_IMMERSIVE_DARK_MODE = 20 (Win10 2004+ / Win11), fallback 19
+        res = ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            hwnd, 20, ctypes.byref(dark), ctypes.sizeof(dark)
+        )
+        if res != 0:
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd, 19, ctypes.byref(dark), ctypes.sizeof(dark)
+            )
+    except Exception:
+        pass
+
 
 STYLESHEET = f"""
 * {{ font-family: 'Segoe UI', 'Inter', sans-serif; font-size: 10pt; }}
-QMainWindow, QWidget#root {{ background: #121417; color: #d8dce2; }}
-QWidget {{ color: #d8dce2; }}
-QFrame#header {{ background: #181b20; border-bottom: 1px solid #262a31; }}
-QLabel#brand {{ font-size: 13pt; font-weight: 700; letter-spacing: 1px; color: #f2f2f2; }}
+QMainWindow, QDialog, QWidget#root {{ background: {BG_ROOT}; color: {FG_PRIMARY}; }}
+QWidget {{ color: {FG_PRIMARY}; }}
+QFrame#header {{ background: {BG_HEADER}; border: none; }}
+QLabel#brand {{ font-size: 13pt; font-weight: 700; letter-spacing: 1px; color: {FG_BRIGHT}; }}
 QLabel#brandSub {{ color: {ACCENT}; font-weight: 600; }}
-QLabel#muted {{ color: #8a919c; }}
-QLabel#value {{ font-family: 'Consolas', monospace; font-size: 11pt; color: #ffffff; min-width: 74px; }}
-QLabel#bigValue {{ font-family: 'Consolas', monospace; font-size: 13pt; font-weight: 700; color: #ffffff; }}
-QFrame#card {{ background: #1a1d22; border: 1px solid #262a31; border-radius: 10px; }}
+QLabel#muted {{ color: {FG_MUTED}; }}
+QLabel#value {{ font-family: 'Consolas', monospace; font-size: 11pt; color: {FG_BRIGHT}; min-width: 74px; }}
+QLabel#bigValue {{ font-family: 'Consolas', monospace; font-size: 13pt; font-weight: 700; color: {FG_BRIGHT}; }}
+QFrame#card {{ background: {BG_CARD}; border: none; border-radius: 10px; }}
 QLabel#cardTitle {{ color: {ACCENT}; font-weight: 700; font-size: 9pt; letter-spacing: 1px; }}
-QPushButton {{ background: #252a31; border: 1px solid #323843; border-radius: 6px; padding: 5px 10px; }}
-QPushButton:hover {{ background: #2e343d; border-color: #46505e; }}
-QPushButton:pressed {{ background: #1f2329; }}
-QPushButton:disabled {{ color: #5d6470; background: #1c1f24; }}
-QPushButton:checked {{ background: #3a3220; border-color: {ACCENT}; color: #ffd98a; }}
-QPushButton#primary {{ background: {ACCENT}; color: #111; border: none; font-weight: 700; padding: 6px 16px; }}
-QPushButton#primary:hover {{ background: #f0b63a; }}
-QPushButton#danger {{ background: #3a1f22; border-color: #6b2b31; color: #ffb4b4; }}
+QPushButton {{ background: {BG_BTN}; border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; color: {FG_PRIMARY}; }}
+QPushButton:hover {{ background: {BG_BTN_HOVER}; color: {FG_BRIGHT}; }}
+QPushButton:pressed {{ background: {BG_BTN_PRESSED}; }}
+QPushButton:disabled {{ color: {FG_MUTED}; background: {BG_BTN_PRESSED}; }}
+QPushButton:checked {{ background: {ACCENT_TINT}; border-color: {ACCENT}; color: {ACCENT_LIGHT}; }}
+QPushButton#primary {{ background: {ACCENT}; color: {FG_BRIGHT}; border: none; font-weight: 700; padding: 6px 16px; }}
+QPushButton#primary:hover {{ background: {ACCENT_HOVER}; }}
+QPushButton#primary:pressed {{ background: {ACCENT_PRESSED}; }}
+QPushButton#danger {{ background: #2d1414; border: none; color: #ffb4b0; }}
+QPushButton#danger:hover {{ background: #3b1919; color: {FG_BRIGHT}; }}
 QPushButton#shutter {{ background: qradialgradient(cx:0.5, cy:0.45, radius:0.7, stop:0 #f4f4f4, stop:1 #b9bec6);
-    border: 3px solid #3a3f47; border-radius: 34px; min-width: 68px; max-width: 68px; min-height: 68px; max-height: 68px; color: #222; font-weight: 800; }}
+    border: 3px solid #2a2a2a; border-radius: 34px; min-width: 68px; max-width: 68px; min-height: 68px; max-height: 68px; color: #141414; font-weight: 800; }}
 QPushButton#shutter:hover {{ border-color: {ACCENT}; }}
 QPushButton#shutter:pressed {{ background: #9aa0a8; }}
-QPushButton#rec {{ background: qradialgradient(cx:0.5, cy:0.45, radius:0.7, stop:0 #5c1e22, stop:1 #2a1517);
+QPushButton#rec {{ background: qradialgradient(cx:0.5, cy:0.45, radius:0.7, stop:0 #5c1e22, stop:1 #241012);
     border: 3px solid #7d2f36; border-radius: 34px; min-width: 68px; max-width: 68px; min-height: 68px; max-height: 68px;
     color: #ff6b6b; font-weight: 800; font-size: 13px; }}
 QPushButton#rec:hover {{ border-color: #ff5a5a; }}
-QPushButton#rec:checked {{ background: #d32f2f; color: white; border-color: #ff8a80; }}
+QPushButton#rec:checked {{ background: {ERR}; color: white; border-color: #ff8a80; }}
 QPushButton#seg {{ border-radius: 0px; padding: 5px 12px; }}
 QPushButton#segL {{ border-top-right-radius: 0; border-bottom-right-radius: 0; padding: 5px 12px; }}
 QPushButton#segR {{ border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 5px 12px; }}
 QPushButton#tool {{ padding: 3px 8px; min-width: 22px; }}
-QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{ background: #20242a; border: 1px solid #323843; border-radius: 5px; padding: 3px 6px; selection-background-color: {ACCENT}; selection-color: #111; }}
-QComboBox:hover, QSpinBox:hover, QLineEdit:hover {{ border-color: #46505e; }}
-QComboBox QAbstractItemView {{ background: #20242a; border: 1px solid #323843; selection-background-color: #3a3220; }}
+QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{ background: {BG_INPUT}; border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; color: {FG_BRIGHT}; selection-background-color: {ACCENT}; selection-color: {FG_BRIGHT}; }}
+QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover, QLineEdit:hover {{ background: {BG_BTN_HOVER}; }}
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QLineEdit:focus {{ border-color: {ACCENT}; }}
+QComboBox::drop-down {{ border: none; width: 20px; }}
+QComboBox QAbstractItemView {{ background: {BG_INPUT}; border: none; color: {FG_PRIMARY}; selection-background-color: {ACCENT_TINT}; selection-color: {ACCENT_LIGHT}; outline: none; }}
 QCheckBox {{ spacing: 6px; }}
-QCheckBox::indicator {{ width: 15px; height: 15px; border-radius: 3px; border: 1px solid #46505e; background: #20242a; }}
+QCheckBox::indicator {{ width: 15px; height: 15px; border-radius: 3px; border: 1px solid {BORDER_HOVER}; background: {BG_INPUT}; }}
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
-QTabWidget::pane {{ border: none; background: #121417; }}
-QTabBar::tab {{ background: transparent; color: #8a919c; padding: 9px 18px; border: none; border-bottom: 2px solid transparent; font-weight: 600; }}
-QTabBar::tab:selected {{ color: #ffffff; border-bottom: 2px solid {ACCENT}; }}
-QTabBar::tab:hover {{ color: #d8dce2; }}
-QProgressBar {{ background: #20242a; border: 1px solid #323843; border-radius: 5px; text-align: center; height: 14px; }}
+QTabWidget::pane {{ border: none; background: {BG_ROOT}; }}
+QTabBar {{ qproperty-drawBase: 0; background: {BG_HEADER}; border: none; }}
+QTabBar::tab {{ background: transparent; color: {FG_MUTED}; padding: 9px 18px; border: none; border-bottom: 2px solid transparent; font-weight: 600; }}
+QTabBar::tab:selected {{ color: {FG_BRIGHT}; border-bottom: 2px solid {ACCENT}; }}
+QTabBar::tab:hover {{ color: {FG_PRIMARY}; }}
+QProgressBar {{ background: {BG_INPUT}; border: none; border-radius: 5px; text-align: center; height: 14px; color: {FG_BRIGHT}; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 4px; }}
-QSlider::groove:horizontal {{ height: 4px; background: #323843; border-radius: 2px; }}
+QSlider::groove:horizontal {{ height: 4px; background: {BG_BTN_HOVER}; border-radius: 2px; }}
 QSlider::handle:horizontal {{ background: {ACCENT}; width: 14px; margin: -6px 0; border-radius: 7px; }}
-QPlainTextEdit, QListWidget {{ background: #0f1114; border: 1px solid #262a31; border-radius: 8px; }}
+QSlider::handle:horizontal:hover {{ background: {ACCENT_HOVER}; }}
+QPlainTextEdit, QListWidget {{ background: {BG_WELL}; border: none; border-radius: 8px; color: {FG_PRIMARY}; outline: none; }}
 QPlainTextEdit {{ font-family: 'Consolas', monospace; font-size: 9pt; }}
-QListWidget::item:selected {{ background: #3a3220; border: 1px solid {ACCENT}; border-radius: 6px; }}
-QScrollArea {{ border: none; background: transparent; }}
-QScrollBar:vertical {{ background: transparent; width: 10px; }}
-QScrollBar::handle:vertical {{ background: #323843; border-radius: 5px; min-height: 30px; }}
-QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
-QSplitter::handle {{ background: #1a1d22; }}
-QStatusBar {{ background: #181b20; color: #8a919c; border-top: 1px solid #262a31; }}
-QToolTip {{ background: #252a31; color: #e8e8e8; border: 1px solid #46505e; }}
-QGroupBox {{ border: 1px solid #262a31; border-radius: 8px; margin-top: 10px; padding-top: 8px; }}
-QGroupBox::title {{ subcontrol-origin: margin; left: 10px; color: {ACCENT}; }}
+QListWidget::item:selected {{ background: {ACCENT_TINT}; border: none; border-radius: 6px; color: {ACCENT_LIGHT}; }}
+QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget {{ border: none; background: {BG_ROOT}; }}
+QStackedWidget {{ background: {BG_ROOT}; }}
+QScrollBar:vertical {{ background: transparent; width: 8px; margin: 2px 0; }}
+QScrollBar::handle:vertical {{ background: {BG_BTN_HOVER}; border-radius: 4px; min-height: 30px; }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollBar:horizontal {{ background: transparent; height: 8px; margin: 0 2px; }}
+QScrollBar::handle:horizontal {{ background: {BG_BTN_HOVER}; border-radius: 4px; min-width: 30px; }}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
+QSplitter::handle {{ background: transparent; }}
+QStatusBar {{ background: {BG_HEADER}; color: {FG_MUTED}; border: none; }}
+QStatusBar::item {{ border: none; }}
+QToolTip {{ background: {BG_BTN}; color: {FG_PRIMARY}; border: none; padding: 4px 8px; }}
+QGroupBox {{ background: {BG_CARD}; border: none; border-radius: 10px; margin-top: 12px; padding-top: 10px; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 10px; color: {ACCENT}; font-weight: 700; }}
 """
 
 
@@ -103,7 +160,7 @@ class StatusChip(QtWidgets.QLabel):
         c = self.COLORS.get(state, IDLE)
         self.setText(f"<span style='color:{c}; font-size:12pt'>&#9679;</span>&nbsp;<b>{self._name}</b>")
         self.setStyleSheet(
-            "QLabel { background: #20242a; border: 1px solid #2d323a; border-radius: 11px; padding: 2px 10px; }"
+            f"QLabel {{ background: {BG_INPUT}; border: none; border-radius: 11px; padding: 3px 10px; }}"
         )
         if tip:
             self.setToolTip(tip)
@@ -125,8 +182,8 @@ class HistogramWidget(QtWidgets.QWidget):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         r = self.rect().adjusted(1, 1, -1, -1)
-        p.fillRect(r, QtGui.QColor("#0f1114"))
-        p.setPen(QtGui.QColor("#262a31"))
+        p.fillRect(r, QtGui.QColor(BG_WELL))
+        p.setPen(QtGui.QColor(BORDER))
         for i in (1, 2, 3):
             x = r.left() + r.width() * i / 4
             p.drawLine(QtCore.QPointF(x, r.top()), QtCore.QPointF(x, r.bottom()))
@@ -141,7 +198,7 @@ class HistogramWidget(QtWidgets.QWidget):
                 path.lineTo(x, y)
             path.lineTo(r.right(), r.bottom())
             path.closeSubpath()
-            p.fillPath(path, QtGui.QColor(224, 165, 38, 150))
+            p.fillPath(path, QtGui.QColor(232, 93, 26, 150))
             p.setPen(QtGui.QPen(QtGui.QColor(ACCENT), 1))
             p.drawPath(path)
         p.end()
@@ -165,8 +222,8 @@ class FocusMeterBar(QtWidgets.QWidget):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         r = QtCore.QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        p.setPen(QtGui.QColor("#323843"))
-        p.setBrush(QtGui.QColor("#0f1114"))
+        p.setPen(QtCore.Qt.PenStyle.NoPen)
+        p.setBrush(QtGui.QColor(BG_WELL))
         p.drawRoundedRect(r, 5, 5)
         fill = QtCore.QRectF(r.left(), r.top(), r.width() * self.level, r.height())
         c = QtGui.QColor(OK if self.level > 0.9 else (WARN if self.level > 0.6 else ERR))
@@ -290,9 +347,9 @@ class LiveViewWidget(QtWidgets.QWidget):
         p = QtGui.QPainter(self)
         p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         p.setRenderHint(QtGui.QPainter.RenderHint.SmoothPixmapTransform)
-        p.fillRect(self.rect(), QtGui.QColor("#08090b"))
+        p.fillRect(self.rect(), QtGui.QColor(BG_WELL))
         if self.frame is None or self.frame.isNull():
-            p.setPen(QtGui.QColor("#6c737e"))
+            p.setPen(QtGui.QColor(FG_MUTED))
             f = p.font()
             f.setPointSize(12)
             p.setFont(f)
@@ -390,10 +447,10 @@ class LiveViewWidget(QtWidgets.QWidget):
             if gr.left() > r.left():
                 p.fillRect(QtCore.QRectF(r.left(), gr.top(), gr.left() - r.left(), gr.height()), mask)
                 p.fillRect(QtCore.QRectF(gr.right(), gr.top(), r.right() - gr.right(), gr.height()), mask)
-            p.setPen(QtGui.QPen(QtGui.QColor(212, 166, 86, 210), 1.5))
+            p.setPen(QtGui.QPen(QtGui.QColor(232, 93, 26, 210), 1.5))
             p.drawRect(gr)
         elif self.grid_mode == self.GRID_SAFE_90:
-            p.setPen(QtGui.QPen(QtGui.QColor(212, 166, 86, 180), 1, QtCore.Qt.PenStyle.DashLine))
+            p.setPen(QtGui.QPen(QtGui.QColor(232, 93, 26, 180), 1, QtCore.Qt.PenStyle.DashLine))
             p.drawRect(r.adjusted(r.width() * 0.05, r.height() * 0.05, -r.width() * 0.05, -r.height() * 0.05))
             p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 90), 1, QtCore.Qt.PenStyle.DotLine))
             p.drawRect(r.adjusted(r.width() * 0.10, r.height() * 0.10, -r.width() * 0.10, -r.height() * 0.10))

@@ -18,7 +18,7 @@ import fuji_fp1
 import updater
 import wifi_utils
 from fuji_ptpip import FUJI_CMD_PORT, PROP_NAMES, FujiPtpIpClient, format_battery, format_prop
-from ui_widgets import ACCENT, ERR, OK, STYLESHEET, Card, StatusChip
+from ui_widgets import ACCENT, ACCENT_LIGHT, ERR, FG_MUTED, OK, STYLESHEET, Card, StatusChip, apply_dark_titlebar
 from workers import BleDaemonThread, TaskWorker, WifiConnectWorker
 
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -137,6 +137,7 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         self._keepalive.timeout.connect(self._on_keepalive)
 
         self.setStyleSheet(STYLESHEET)
+        apply_dark_titlebar(self)
         self._build_ui()
         self._load_settings()
         self._refresh_chips()
@@ -164,8 +165,8 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         sb = self.statusBar()
         self.lbl_author = QtWidgets.QLabel(
             f"X100VI Studio v{updater.APP_VERSION} · by Artem Danylov · "
-            "<a href='https://www.artdanylov.com' style='color:#d4a656; text-decoration:none;'>www.artdanylov.com</a> · "
-            "<a href='https://artdanylov.com/donate' style='color:#d4a656; text-decoration:none;'>Buy me a coffee</a>"
+            f"<a href='https://www.artdanylov.com' style='color:{ACCENT_LIGHT}; text-decoration:none;'>www.artdanylov.com</a> · "
+            f"<a href='https://artdanylov.com/donate' style='color:{ACCENT_LIGHT}; text-decoration:none;'>Buy me a coffee</a>"
         )
         self.lbl_author.setObjectName("muted")
         self.lbl_author.setOpenExternalLinks(True)
@@ -443,7 +444,7 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         elif text.startswith(">"):
             color = ACCENT
         safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        line = f"<span style='color:#6c737e'>[{ts}]</span> " + (f"<span style='color:{color}'>{safe}</span>" if color else safe)
+        line = f"<span style='color:{FG_MUTED}'>[{ts}]</span> " + (f"<span style='color:{color}'>{safe}</span>" if color else safe)
         self.log_box.appendHtml(line)
 
     def status(self, text: str, ms: int = 0) -> None:

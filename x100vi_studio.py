@@ -16,7 +16,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 import updater
 from app_common import APP_DIR
-from ui_widgets import ACCENT, STYLESHEET
+from ui_widgets import ACCENT, ACCENT_LIGHT, BG_BTN_HOVER, BG_INPUT, STYLESHEET, apply_dark_titlebar
 
 
 class ModeLauncherDialog(QtWidgets.QDialog):
@@ -34,17 +34,18 @@ class ModeLauncherDialog(QtWidgets.QDialog):
                 text-align: left;
                 padding: 14px 18px;
                 border-radius: 10px;
-                background: #1a1d23;
-                border: 1px solid #2b303a;
+                background: {BG_INPUT};
+                border: 1px solid transparent;
                 font-size: 14px;
                 font-weight: 700;
             }}
             QPushButton#modeBtn:hover {{
                 border-color: {ACCENT};
-                background: #22262e;
+                background: {BG_BTN_HOVER};
             }}
             """
         )
+        apply_dark_titlebar(self)
 
         root = QtWidgets.QVBoxLayout(self)
         root.setContentsMargins(22, 20, 22, 16)
@@ -80,8 +81,8 @@ class ModeLauncherDialog(QtWidgets.QDialog):
 
         foot = QtWidgets.QLabel(
             f"v{updater.APP_VERSION} · by Artem Danylov · "
-            "<a href='https://www.artdanylov.com' style='color:#d4a656; text-decoration:none;'>www.artdanylov.com</a> · "
-            "<a href='https://artdanylov.com/donate' style='color:#d4a656; text-decoration:none;'>Buy me a coffee</a>"
+            f"<a href='https://www.artdanylov.com' style='color:{ACCENT_LIGHT}; text-decoration:none;'>www.artdanylov.com</a> · "
+            f"<a href='https://artdanylov.com/donate' style='color:{ACCENT_LIGHT}; text-decoration:none;'>Buy me a coffee</a>"
         )
         foot.setObjectName("muted")
         foot.setOpenExternalLinks(True)
@@ -100,6 +101,7 @@ def main() -> int:
         pass
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
+    app.setStyle("Fusion")
     app.setApplicationName("X100VI Studio")
     app.setFont(QtGui.QFont("Segoe UI", 9))
 
