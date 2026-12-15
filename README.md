@@ -1,6 +1,6 @@
 # X100VI Studio
 
-**Desktop wireless remote, Live View monitor, and SD card gallery manager for the FUJIFILM X100VI on Windows 11.**
+**Native Windows 11 alternative to FUJIFILM XApp (Android/iOS) — rebuilt for desktop with pro upgrades for the FUJIFILM X100VI.**
 
 **Author:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
 
@@ -8,7 +8,12 @@
 
 ## Why X100VI Studio?
 
-The **FUJIFILM X100VI** does not expose `USB Tether Shooting`, leaving desktop apps like Capture One, Lightroom Tether, or `gPhoto2` unable to control it from Windows. **X100VI Studio** implements the modern **FujifilmSecure BLE** handshake, automatic **Wi-Fi PTP/IP** switching (including dual-adapter support so your PC keeps internet access), and **Windows WPD/MTP USB** RAW conversion (`0xD185`) — all in a native Windows PySide6 desktop app without Android emulators or Zadig USB driver swaps.
+Fujifilm only offers **FUJIFILM XApp** on Android and iOS, and the **X100VI** lacks `USB Tether Shooting` — leaving Windows users without a native wireless remote or monitor. **X100VI Studio** brings the full **XApp** workflow natively to **Windows 11** (no Android emulator, no Zadig driver swaps) and upgrades it with desktop tools XApp doesn't have:
+- **Dual-adapter Wi-Fi support** (keep your PC's internet online while connected to the X100VI)
+- **Live View Focus Peaking, Magnified Loupe, Sharpness Meter & Histogram** with highlight/shadow clipping warnings
+- **Wireless Movie REC (`0x9020`/`0x9021`)** with live crop frame overlay (`0xD2B7`) & unified Still/Movie controls
+- **Desktop SD Card Gallery** with format/date/star filters, direct `0–5★` SD card ratings, and one-click **Sync new**
+- **Automatic Windows Geotag** (with a **Hide Windows geotag** `0,0,0` privacy toggle) & built-in **Auto-Updater**
 
 ---
 
