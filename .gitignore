@@ -1,0 +1,21 @@
+# Personal camera config & credentials (Wi-Fi password, local paths, macros)
+x100vi_remote.ini
+x100vi_macros.json
+x100vi_vitals_*.json
+*.dat
+
+# Local media, APKs, logs, reference repos
+Apks/
+downloads/
+logs/
+_refs/
+*.log
+
+# Build & Python artifacts
+dist/
+build/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
