@@ -16,7 +16,7 @@ Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired de
 - **Big-Screen Live View:** See your camera's live image right on your Windows monitor over Wi-Fi.
 - **Photo & Video Modes:** Switch between Photo and Movie with one click and start/stop video recording wirelessly (with the camera's video crop frame shown on screen).
 - **Click-to-Focus & Shoot:** Click anywhere on the image to focus, `Ctrl+Click` to focus and shoot, or right-click to release focus.
-- **Full Camera Controls:** Change all **20 Film Simulations**, White Balance & **Kelvin temperature**, ISO, Aperture, Shutter Speed, Exposure Compensation, AE/AF Lock, and Self-timer directly from your PC.
+- **Full Camera Controls:** Change **Film Simulations**, White Balance & **Kelvin temperature**, ISO, Aperture, Shutter Speed, Exposure Compensation, AE/AF Lock, and Self-timer directly from your PC.
 - **Focus & Framing Tools:** Built-in **Focus Peaking**, zoom **Loupe** (scroll mouse wheel to zoom), live **Sharpness Meter**, **Histogram** with highlight/shadow clipping warnings, and framing grids (`Rule of Thirds`, `Golden Ratio`, `Square`, `16:9`, `9:16`, `2.39:1`).
 - **Keep Your Internet Online:** If your PC has a second USB Wi-Fi adapter, X100VI Studio uses it for the camera so your main Wi-Fi stays connected to the internet.
 
