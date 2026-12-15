@@ -1,8 +1,8 @@
 # X100VI Studio
 
-**Like FUJIFILM XApp for Android/iOS — but built natively for Windows 11, with extra tools for photographers.**
+**Expands FUJIFILM X100VI capabilities on Windows 11 — wireless Live View "tethering", remote Photo & Video control, and SD card gallery over Bluetooth and Wi-Fi.**
 
-Control your **FUJIFILM X100VI** wirelessly from your Windows PC or laptop. No phone required, no Android emulator, no complicated setup — just download one file and connect.
+Like FUJIFILM XApp for Android/iOS, rebuilt natively for Windows with extra desktop tools. No phone, no Android emulator, no complicated setup — just download one file and connect.
 
 **Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
 
