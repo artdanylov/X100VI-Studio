@@ -10,6 +10,7 @@ downloads/
 logs/
 _refs/
 *.log
+HANDOFF.md
 
 # Build & Python artifacts
 dist/

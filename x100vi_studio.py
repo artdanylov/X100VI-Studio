@@ -81,7 +81,7 @@ class ModeLauncherDialog(QtWidgets.QDialog):
         foot = QtWidgets.QLabel(
             f"v{updater.APP_VERSION} · by Artem Danylov · "
             "<a href='https://www.artdanylov.com' style='color:#d4a656; text-decoration:none;'>www.artdanylov.com</a> · "
-            "<a href='https://ko-fi.com/Y0K82CGY6R' style='color:#d4a656; text-decoration:none;'>☕ Ko-fi</a>"
+            "<a href='https://ko-fi.com/Y0K82CGY6R' style='color:#d4a656; text-decoration:none;'>Buy me a coffee</a>"
         )
         foot.setObjectName("muted")
         foot.setOpenExternalLinks(True)

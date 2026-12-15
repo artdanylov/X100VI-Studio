@@ -165,7 +165,7 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         self.lbl_author = QtWidgets.QLabel(
             f"X100VI Studio v{updater.APP_VERSION} · by Artem Danylov · "
             "<a href='https://www.artdanylov.com' style='color:#d4a656; text-decoration:none;'>www.artdanylov.com</a> · "
-            "<a href='https://ko-fi.com/Y0K82CGY6R' style='color:#d4a656; text-decoration:none;'>☕ Support on Ko-fi</a>"
+            "<a href='https://ko-fi.com/Y0K82CGY6R' style='color:#d4a656; text-decoration:none;'>Buy me a coffee</a>"
         )
         self.lbl_author.setObjectName("muted")
         self.lbl_author.setOpenExternalLinks(True)

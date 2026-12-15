@@ -1,4 +1,4 @@
-# Agent Context — `x100vi_Camera`
+# Agent Context — `X100VI_Studio`
 
 Read `README.md` for full architecture, protocol details, and verified hardware behavior.
 
