@@ -1,113 +1,69 @@
 # X100VI Studio
 
-**Native Windows 11 alternative to FUJIFILM XApp (Android/iOS) — rebuilt for desktop with pro upgrades for the FUJIFILM X100VI.**
+**Like FUJIFILM XApp for Android/iOS — but built natively for Windows 11, with extra tools for photographers.**
 
-**Author:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
+Control your **FUJIFILM X100VI** wirelessly from your Windows PC or laptop. No phone required, no Android emulator, no complicated setup — just download one file and connect.
 
----
-
-## Why X100VI Studio?
-
-Fujifilm only offers **FUJIFILM XApp** on Android and iOS, and the **X100VI** lacks `USB Tether Shooting` — leaving Windows users without a native wireless remote or monitor. **X100VI Studio** brings the full **XApp** workflow natively to **Windows 11** (no Android emulator, no Zadig driver swaps) and upgrades it with desktop tools XApp doesn't have:
-- **Dual-adapter Wi-Fi support** (keep your PC's internet online while connected to the X100VI)
-- **Live View Focus Peaking, Magnified Loupe, Sharpness Meter & Histogram** with highlight/shadow clipping warnings
-- **Wireless Movie REC (`0x9020`/`0x9021`)** with live crop frame overlay (`0xD2B7`) & unified Still/Movie controls
-- **Desktop SD Card Gallery** with format/date/star filters, direct `0–5★` SD card ratings, and one-click **Sync new**
-- **Automatic Windows Geotag** (with a **Hide Windows geotag** `0,0,0` privacy toggle) & built-in **Auto-Updater**
+**Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
 
 ---
 
-## Key Features
+## What It Does
 
-### 1. Live View & Remote Shooting (`X100VI_Studio.exe`)
-- **Seamless Still & Movie Mode (`0xD246`):** Unified shutter/REC button that adapts controls automatically (`ISO` ↔ `Movie ISO`, hides photo-only options in Movie mode, displays the camera's `0xD2B7` movie crop mask).
-- **Wireless Video Recording (`0x9020` / `0x9021`):** Start and stop video recording wirelessly with live timer overlay.
-- **Touch AF (`13×9`, 117 points):** Click to focus, hold LMB for S1 lock, `Ctrl+Click` for AF + shoot, right-click to unlock AF.
-- **Focus & Exposure Assist:** Real-time software focus peaking (color + sensitivity), magnified loupe at AF point (mouse wheel zoom), live sharpness meter, luminance histogram with highlight/shadow clipping alerts, and composition/video aspect guides (`Thirds`, `Golden`, `Square`, `16:9`, `9:16`, `2.39:1`).
-- **Full Remote Controls:** Aperture, Shutter Speed, Exposure Compensation, ISO / Movie ISO, AE/AF Lock, all **20 X100VI Film Simulations**, White Balance + **Kelvin (`2500–10000 K`, `0xD017`)**, and Self-timer.
+Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired desktop tethering. **X100VI Studio** brings the wireless XApp experience to your Windows screen — and adds helpful tools you don't get on a phone:
 
-### 2. Wireless Gallery & SD Card Manager (`X100VI_Studio.exe --gallery`)
-- Browse photos and videos directly on the X100VI SD card over Wi-Fi (`0x9054` / `0x9055`).
-- Filter by format (`JPEG`, `RAW .RAF`, `Video`), star rating (`1★–5★` / `Unrated`), date, `New only`, or filename.
-- Rate images `0–5★` directly on the camera SD card (`0x9058`).
-- Download full-res files, fast previews, or one-click **Sync new**.
+### 📷 Live View & Remote Shooting
+- **Big-Screen Live View:** See your camera's live image right on your Windows monitor over Wi-Fi.
+- **Photo & Video Modes:** Switch between Photo and Movie with one click and start/stop video recording wirelessly (with the camera's video crop frame shown on screen).
+- **Click-to-Focus & Shoot:** Click anywhere on the image to focus, `Ctrl+Click` to focus and shoot, or right-click to release focus.
+- **Full Camera Controls:** Change all **20 Film Simulations**, White Balance & **Kelvin temperature**, ISO, Aperture, Shutter Speed, Exposure Compensation, AE/AF Lock, and Self-timer directly from your PC.
+- **Focus & Framing Tools:** Built-in **Focus Peaking**, zoom **Loupe** (scroll mouse wheel to zoom), live **Sharpness Meter**, **Histogram** with highlight/shadow clipping warnings, and framing grids (`Rule of Thirds`, `Golden Ratio`, `Square`, `16:9`, `9:16`, `2.39:1`).
+- **Keep Your Internet Online:** If your PC has a second USB Wi-Fi adapter, X100VI Studio uses it for the camera so your main Wi-Fi stays connected to the internet.
 
-### 3. Built-in Auto-Updater & Zero-Config BLE
-- **Automatic Windows Geotag & Time Sync:** Automatically syncs clock and Windows Location over BLE on connect (with a one-click **`Hide Windows geotag`** option that sends `0, 0, 0` to keep the BLE handshake stable without sharing location).
-- **GitHub Releases Auto-Updater:** Checks for new releases on startup and updates the portable Windows build in-place while preserving your settings.
+### 🖼 Wireless Gallery & SD Card Import
+- **Browse Your SD Card Wirelessly:** View photos and videos straight from your camera without pulling the SD card.
+- **Smart Filters:** Filter by JPEG, RAW, Video, star rating, capture date, or "New only".
+- **Rate Photos on Camera:** Assign `1–5★` star ratings directly onto your X100VI SD card.
+- **Easy Import:** Download full-resolution files, fast previews, or sync only new shots in one click.
 
-### Coming Soon (In Development)
-- **PTP/IP & BLE Automation Suite** (Holy Grail Timelapse, BLE Bulb/Astro, 20-Sim & HDR Bracketing, Motion/Focus Traps, Macro Sequencer)
-- **Visual Fuji Recipe Studio & Hardware USB RAW Converter (`0xD185`)**
+### ✨ Made to Be Simple
+- **One Single File:** No installer — just unzip and run `X100VI_Studio.exe`. Choose **Live View & Shoot** or **Gallery & Import** when it opens.
+- **Automatic Time & Location:** Syncs your camera's clock and Windows GPS location automatically over Bluetooth — with a simple **`Hide Windows geotag`** checkbox if you prefer privacy.
+- **Automatic Updates:** Checks for new versions on startup and updates in one click without losing your settings.
 
----
-
-## Quick Start (Windows 11)
-
-1. Download **`X100VI_Studio_win64.zip`** from [GitHub Releases](https://github.com/artdanylov/X100VI-Studio/releases) and extract it.
-2. Turn on your **FUJIFILM X100VI** with **Bluetooth ON** (for first-time setup, open *Bluetooth/Smartphone Setting → Pairing Registration* on the camera).
-3. Launch **`X100VI_Studio.exe`** and choose **Live View & Automation** or **Gallery & SD Import** *(or pass `--liveview` / `--gallery` for direct shortcuts)*, then click **Connect**.
-   - *Tip:* For remote Aperture/Shutter/ISO/EV control, set the X100VI Shutter/ISO dial to **`A`** and EV dial to **`C`**.
+### Coming Soon
+- **Automation Suite** (Timelapse / Holy Grail, Timed Bulb for Astro & ND filters, Extended HDR & 20-Film-Sim Bracketing, Motion & Focus Traps)
+- **Visual Fuji Recipe Studio & USB RAW Converter**
 
 ---
 
-## Building from Source
+## How to Start (Windows 11)
 
-### Requirements
-- Windows 11
-- Python 3.13 + `PySide6` (and `PyInstaller` for packaging)
-- .NET Framework 4.x (`csc.exe`, built into Windows) for C# BLE/USB helpers
+1. Download **`X100VI_Studio_win64.zip`** from the [Releases page](https://github.com/artdanylov/X100VI-Studio/releases/latest) and extract it anywhere.
+2. Turn on your **FUJIFILM X100VI** with **Bluetooth ON**.
+   - *First time connecting?* Open **Bluetooth/Smartphone Setting → Pairing Registration** on your camera.
+3. Run **`X100VI_Studio.exe`**, pick **Live View & Shoot** or **Gallery & SD Import**, and click **Connect**.
+   - *Tip:* To adjust Shutter, ISO, and Exposure Compensation from your PC, set the camera's Shutter & ISO dials to **`A`** and the Exposure Compensation dial to **`C`**.
 
-### Run from Source
+---
+
+<details>
+<summary><b>For Developers — Architecture & Building from Source</b></summary>
+
+### Technical Stack
+- **UI & Protocol:** Python 3.13 + PySide6 (Qt 6), custom Fujifilm XApp PTP/IP client (`55740`/`55741`/`55742`), NumPy-free `QImage` focus peaking & histogram.
+- **Bluetooth Helper (`FujiBlePair.cs`):** C# WinRT BLE daemon handling `FujifilmSecure` encrypted pairing, time/geotag sync, shutter/bulb commands, and Wi-Fi AP trigger (`0x04`).
+- **USB Helper (`FujiUsbMtp.cs`):** C# Windows WPD/MTP pass-through helper (inbox Windows driver, no Zadig required).
+- **Verified Hardware:** FUJIFILM X100VI (`FF230003`, Firmware `01.31`) on Windows 11 x64.
+
+### Run & Build
 ```bat
+:: Run from source
 run_liveview.bat
 run_gallery.bat
-```
 
-### Build Portable Release (`dist\X100VI_Studio_win64.zip`)
-```bat
+:: Build single-exe portable release (dist\X100VI_Studio_win64.zip)
 build_release.bat
 ```
 
-### Recompile C# Helpers (if modified)
-```bat
-:: BLE Daemon
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiBlePair.exe ^
-  /r:"C:\Windows\System32\WinMetadata\Windows.Devices.winmd" ^
-  /r:"C:\Windows\System32\WinMetadata\Windows.Foundation.winmd" ^
-  /r:"C:\Windows\System32\WinMetadata\Windows.Storage.winmd" ^
-  /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.WindowsRuntime.dll" ^
-  /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.dll" ^
-  /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.InteropServices.WindowsRuntime.dll" ^
-  FujiBlePair.cs
-
-:: USB WPD/MTP Helper
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiUsbMtp.exe ^
-  /r:Interop.PortableDeviceApiLib.dll /r:Interop.PortableDeviceTypesLib.dll FujiUsbMtp.cs
-```
-
----
-
-## Project Structure
-
-| File | Purpose |
-| --- | --- |
-| `x100vi_studio.py` | Unified **X100VI Studio** single-`.exe` launcher (`--liveview` / `--gallery`) |
-| `x100vi_liveview.py` | **X100VI Studio** Live View, Touch AF, Video REC & Automation app |
-| `x100vi_gallery.py` | **X100VI Studio — Gallery** SD card browser, star ratings & importer |
-| `automation.py` | Intervalometer/Holy Grail, BLE Bulb, 20-Sim/EV/Kelvin/Multi-AF Bracketing, Motion/Focus Traps, Macro Sequencer |
-| `recipe_studio.py` | Visual Fuji Recipe Studio dialog + live hardware USB `.RAF` preview/batch converter |
-| `fuji_ptpip.py` | Fujifilm XApp PTP/IP protocol client (`55740`/`55741`/`55742`) |
-| `fuji_fp1.py` | Bidirectional `.FP1` XML ↔ `0xD185` binary RAW profile codec |
-| `updater.py` | Zero-dependency GitHub Releases Auto-Updater |
-| `focus_assist.py` | NumPy-free focus peaking, sharpness meter & luminance histogram |
-| `ui_widgets.py` | Dark studio theme, `LiveViewWidget`, HUD, crop masks & loupe |
-| `app_common.py` | Shared connection pipeline (BLE → Wi-Fi → PTP/IP), Settings & Log tabs |
-| `FujiBlePair.cs` / `.exe` | WinRT BLE client (`FujifilmSecure` handshake, time/geotag sync, shutter/bulb, AP trigger) |
-| `FujiUsbMtp.cs` / `.exe` | Windows WPD/MTP helper (settings backup/restore & hardware `.RAF` conversion) |
-
----
-
-## Verified Hardware
-- **Camera:** FUJIFILM X100VI (`FF230003`, Firmware `01.31`)
-- **OS:** Windows 11 (x64)
+</details>
