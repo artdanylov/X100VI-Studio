@@ -1,42 +1,62 @@
 # Agent Context — `X100VI_Studio`
 
-Read `README.md` for full architecture, protocol details, and verified hardware behavior.
+Read `README.md` for user-facing overview and feature summary.
 
-## Key Constraints & Environment
-- **OS / Runtime:** Windows 11. Python **3.13.17** + **PySide6 6.12.0** are installed at `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` (used by `run_remote.bat`, with `C:\Program Files\Autodesk\Maya2027\bin\mayapy.exe` as fallback).
-- **C# BLE Daemon Build:** Compile `FujiBlePair.cs` -> `FujiBlePair.exe` with:
-  `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiBlePair.exe /r:"C:\Windows\System32\WinMetadata\Windows.Devices.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Foundation.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Storage.winmd" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.WindowsRuntime.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.InteropServices.WindowsRuntime.dll" FujiBlePair.cs`
-  Close `x100vi_remote.py` / `FujiBlePair.exe` before recompiling (otherwise `csc.exe` hits `CS0016` file lock).
-- **BLE Architecture:** `FujiBlePair.exe --daemon` runs as a persistent child process managed by `x100vi_remote.py` over stdin/stdout (`shutter`, `focus`, `release`, `bulb_start`, `bulb_end`, `geotag`, `wifi`, `wifi3`, `ping`, `quit`), with a 10s GATT keepalive thread (`Monitor.TryEnter(GattLock)`) and automatic 7-byte time sync (`b9bfd37f`) + 23-byte geotag sync (`0f36ec14`).
-- **WinRT & PowerShell Gotcha:** PowerShell 5.1 struggles with WinRT `IBuffer` marshaling and cross-thread event callbacks. Keep WinRT BLE logic inside `FujiBlePair.cs`.
-- **Dual Wi-Fi Adapter Setup:**
-  - `WiFi` (`Intel(R) Wi-Fi 7 BE200 320MHz`): stays connected to `ArtDanWifi5G` (internet).
-  - `WiFi 6` (`TP-LINK Wireless USB Adapter`, Ralink `netr28ux.inf` 2007 driver): auto-selected in `x100vi_remote.py` for `FUJIFILM-X100VI` (`192.168.0.1`), though `WiFi` can be selected in the UI dropdown if `WiFi 6` has trouble associating.
-  - Note: On X100VI FW `01.31`, BLE Wi-Fi trigger **must** use `0x04` (`wifi`); `0x03` stays at `00-80`. Do **not** re-send `0x04` while the AP is starting, or the camera toggles `a68e3f66` back to `00-80`.
-- **Qt Thread Safety:** `X100VIRemoteWindow.append_log()` emits `_log_signal` so background `TaskWorker` / `LiveViewThread` / `WifiConnectWorker` calls never touch `QPlainTextEdit` off the GUI thread. `faulthandler` logs native crashes to `crash.log`.
-- **Sandbox:** Accessing BLE, `netsh wlan`, `ipconfig`, or `192.168.0.1:55740` sockets requires running outside the sandbox (`BypassSandbox: true`).
+## Overview & Tech Stack
+- **What it does:** Windows 11 wireless Live View "tethering", remote Photo & Movie control, and Wireless SD Card Gallery for **FUJIFILM X100VI** (verified on FW `01.31`) over Bluetooth LE + Wi-Fi PTP/IP, plus USB WPD/MTP tools.
+- **Stack:** Python **3.13.17** + **PySide6 6.12.0** (Qt 6, `Fusion` style) + two C#/.NET Framework 4 helpers (`FujiBlePair.exe` for WinRT BLE, `FujiUsbMtp.exe` for WPD/MTP).
+- **Repo & Release:** Public GitHub `https://github.com/artdanylov/X100VI-Studio` · Latest release: **`v1.0.2`** (`dist\X100VI_Studio_win64.zip`).
+- **Author & Links:** Artem Danylov · `https://www.artdanylov.com` · Donate: `https://artdanylov.com/donate` (footer link `Buy me a coffee` in app + `README.md`; no `.github/FUNDING.yml` or Ko-fi badges).
+- **Intentional Exclusions:** PySide6 only (never PySide2/PyQt5); keep WinRT BLE in `FujiBlePair.cs` (PowerShell 5.1 breaks WinRT `IBuffer`/callbacks); keep USB MTP in `FujiUsbMtp.cs` (no Zadig driver swap).
 
-## Current Status & Hardware Verification Matrix (X100VI FW 01.31)
-- **Working & verified on real hardware:**
-  - **BLE:** Encrypted pairing (`Custom Pairing` + `ConfirmPinMatch`), reconnect (`IsPaired=True`), `FujifilmSecure` handshake + time/geotag sync + 10 GATT subs + 10s keepalive, BLE `shutter` / `focus` / `release` / `wifi` (`0x04`). Optional `Keep BLE always on` toggle in Settings (when off, BLE daemon closes once PTP/IP is up).
-  - **Wi-Fi & PTP/IP:** `WiFi 6` (`TP-LINK Wireless USB Adapter`) associates with hidden `FUJIFILM-X100VI` (`192.168.0.149 -> 192.168.0.1`), though it can occasionally miss the hidden-SSID probe and require a reconnect/retry. `PTPIP_INIT_COMMAND_REQ`/`ACK`, `OpenSession(1)`, `get_events()` (`0xD212`), `0x902B` descriptors (`0xD001` dtype=4, `0x5005` dtype=4, `0xD02A` dtype=6).
-  - **Live View (`55742`, XApp mode `22`):** Streams ~17–19 KB JPEGs continuously, consumes `0xC001` post-shot previews via `0x9022` so Live View never stalls after shooting, and `LiveViewThread` auto-restarts if the stream stalls >4.5s.
-  - **Wireless Movie REC (`0xD246` + `0x9020`/`0x9021` + `0xD2B7`):** Verified on X100VI! `set_prop8(0xD246, 1)` (`1-byte UINT8`) switches XApp drive mode to Movie (`0` = Still), `0x9020 [0, 0]` starts recording (save `tx_id`), `0x9021 [tx_id]` stops recording, and `0xD2B7` returns `"lX,lY,lLength_H,lLength_V,lAlpha"` (`1024x1024` movie crop frame mask).
-  - **Touch AF (`0x9026` / `0x9027 []` / `0xD17C`):** Uses **`13x9` (117 pts, center `(7, 5)`)**. Note: `0x9027` (`OC_FUJI_UNLOCK_S1`) MUST be called with empty params `[]` (passing `[0]` leaves `0xD209 AFStatus == 1` locked and blocks Exposure writes).
-  - **Writable camera controls in XApp mode `22`:** `FilmSimulation` (`0xD001`), `WhiteBalance` (`0x5005`) + `ColorTemperature` (`0xD017`, 2500–10000K), `ISO` (`0xD02A`) / `MovieISO` (`0xD02B`), `DriveMode` (`0xD246` `UINT8`), `step_exposure_bias`, `step_fnumber`, `step_shutter_speed`, `CaptureDelay` (`0x5012`).
-  - **Gallery (`leave_liveview` -> `enter_gallery`):** XApp gallery (`CLIENT_STATE=20`) lists objects, reads extended `ObjectInfo` (`0x9054`), downloads thumbnails (`0x9055`), parses `Rating:N` from `Keywords`, and writes `0–5★` ratings via `0x9058 [rating, handle]`.
-- **Known quirks / not supported on X100VI FW 01.31 over Wi-Fi:**
-  - `DPC_FUJI_FOCUS_POINTS` (`0xD025`) is not exposed in `0x902B` descriptors, reads back `0`, and `SetProp(0xD025, 1..4)` has no effect — Touch AF is fixed to `13x9` (117 pts).
-  - Re-entering Live View immediately after `enter_gallery()` into Classic mode `5` hit `WinError 10061` on port `55741` (now guarded with 3-try dial retry in `enter_liveview()`).
-  - Camera `AUTO POWER OFF` turns off Wi-Fi/PTP while keeping BLE alive; BLE `0x04` cannot wake Wi-Fi AP from camera sleep (`WIFI_TIMEOUT`).
-- **Still unverified on hardware:**
-  - Geotag coordinate scaling (`×1e7`) in `0f36ec14`, full-res RAW/JPG `DownloadThread` + `Delete`, Movie REC (`0x9020`/`0x9021`), Intervalometer / EV-Bracketing / Timed Bulb end-to-end.
+## Project Structure & Feature Flags
+- **Entry points:**
+  - `x100vi_studio.py` — Unified mode launcher (`ModeLauncherDialog` -> Live View or Gallery; packaged into single-exe `X100VI_Studio.exe` via `build_release.spec` / `build_release.bat`).
+  - `x100vi_liveview.py` (`run_liveview.bat`), `x100vi_gallery.py` (`run_gallery.bat`), `x100vi_remote.py` (`run_remote.bat`).
+- **Core modules:**
+  - `app_common.py` — Shared `BaseCameraWindow`, BLE->Wi-Fi->PTP connection pipeline, Settings & Log tabs, dev auto-logging (`logs/`).
+  - `ui_widgets.py` — Centralized dark theme (`STYLESHEET`), `apply_dark_titlebar()`, `Card`, `StatusChip`, `HistogramWidget`, `FocusMeterBar`, `LiveViewWidget`.
+  - `fuji_ptpip.py` — Fujifilm PTP/IP protocol client (`FujiPtpIpClient`, `FujiLinkError`).
+  - `workers.py` — `BleDaemonThread`, `WifiConnectWorker`, `TaskWorker`, `LiveViewThread`, `GalleryLoaderThread`, `DownloadThread`.
+  - `wifi_utils.py` (`netsh wlan` helpers) · `focus_assist.py` (peaking/sharpness/histogram) · `updater.py` (GitHub Releases auto-updater, `APP_VERSION = "1.0.2"`).
+  - `automation.py` (5-mode Automation suite) · `recipe_studio.py` + `fuji_fp1.py` (`.FP1` XML <-> `0xD185` RAW profile codec & USB RAW converter).
+- **Native helpers:** `FujiBlePair.cs` -> `FujiBlePair.exe`; `FujiUsbMtp.cs` -> `FujiUsbMtp.exe` (uses `Interop.PortableDeviceApiLib.dll` + `Interop.PortableDeviceTypesLib.dll`).
+- **Ignored / local dirs:** `dist/`, `build/`, `downloads/`, `logs/`, `*.log`, `HANDOFF.md`.
+- **WIP Feature Flags (hidden in v1.0.x):**
+  - `x100vi_liveview.py`: `_enable_automation = False` (`automation.py`).
+  - `app_common.py`: `_enable_usb_tools = False` (`recipe_studio.py` / `fuji_fp1.py`).
 
-## Module layout
-- `fuji_ptpip.py` protocol · `fuji_fp1.py` bidirectional `.FP1` XML <-> `0xD185` RAW profile codec · `recipe_studio.py` visual Fuji Recipe Studio dialog · `focus_assist.py` peaking/sharpness/histogram · `ui_widgets.py` theme + LiveViewWidget · `workers.py` QThreads · `wifi_utils.py` netsh · `app_common.py` shared base window + dev auto-logging (`logs/`) · `x100vi_liveview.py` / `x100vi_gallery.py` apps · `build_release.spec` / `build_release.bat` PyInstaller release packager.
-- `FujiUsbMtp.cs` -> `FujiUsbMtp.exe` (WPD/MTP pass-through using `Interop.PortableDeviceApiLib.dll` + `Interop.PortableDeviceTypesLib.dll` — no Zadig driver swap): `info`, `backup <out.dat>`, `restore <in.dat>`, `rawconv <in.raf> <out.jpg> [--d185 <bin>] [--dump-d185 <out.bin>] [--preview]`.
-- Compile `FujiUsbMtp.cs`: `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiUsbMtp.exe /r:Interop.PortableDeviceApiLib.dll /r:Interop.PortableDeviceTypesLib.dll FujiUsbMtp.cs`
-- Reference repos downloaded in `_refs/libfuji/` (`petabyt/libfuji`) and `_refs/fffw/` (`tiredboffin/fffw`).
-- Transport failures raise `FujiLinkError` and drop all sockets; GUI `_check_ptp_alive()` triggers the reconnect ladder. `leave_liveview()` keeps ports `55741`/`55742` open per session (matching `libfuji`'s `opened_liveview_sockets`) to prevent `WinError 10061` on Live View re-entry.
-- Daemon extra commands: `geotag <lat> <lon> <alt>`, `geoloc` (Windows location), `time`, `vitals [path]`, `backup [path]`, `devinfo`; emits `STATUS connected|disconnected`, `DEVINFO`, `VITALS_JSON`, `BLE_FILE`, `WIFI_BUSY`, `WIFI_TIMEOUT`, `GEOLOC`, exit code 3 after 60 s BLE loss.
-- Offscreen smoke test: `QT_QPA_PLATFORM=offscreen` + `x100vi_remote.py --no-auto`.
+## Environment & Commands
+- **Python:** `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` (fallback: `C:\Program Files\Autodesk\Maya2027\bin\mayapy.exe`).
+- **Git (not in default PATH):** `C:\Users\artem\AppData\Local\GitHubDesktop\app-3.6.11\resources\app\git\cmd\git.exe`
+- **GitHub CLI (`gh`, logged in as `artdanylov`):** `C:\Program Files\GitHub CLI\gh.exe` — pass `--repo artdanylov/X100VI-Studio --target main` because `git` is not in PATH.
+- **Offscreen UI smoke test:**
+  ```powershell
+  $env:QT_QPA_PLATFORM='offscreen'; & "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -c "import sys; sys.argv.append('--no-auto'); from PySide6 import QtWidgets; app = QtWidgets.QApplication(sys.argv); app.setStyle('Fusion'); import x100vi_studio, x100vi_liveview, x100vi_gallery; x100vi_studio.ModeLauncherDialog(); x100vi_liveview.LiveViewWindow(); x100vi_gallery.GalleryWindow(); print('SMOKE_OK')"
+  ```
+- **Release build & publish:**
+  1. Bump `APP_VERSION` in `updater.py`.
+  2. Run `cmd /c build_release.bat` -> produces `dist\X100VI_Studio_win64.zip`.
+  3. Commit & push `main`, then publish with `gh release create vX.Y.Z dist\X100VI_Studio_win64.zip --repo artdanylov/X100VI-Studio --target main --title "X100VI Studio vX.Y.Z" --notes "..."`.
+- **Compile C# helpers** (close running `.exe` first to avoid `CS0016` file lock):
+  - `FujiBlePair.cs`: `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiBlePair.exe /r:"C:\Windows\System32\WinMetadata\Windows.Devices.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Foundation.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Storage.winmd" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.WindowsRuntime.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.dll" /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.InteropServices.WindowsRuntime.dll" FujiBlePair.cs`
+  - `FujiUsbMtp.cs`: `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiUsbMtp.exe /r:Interop.PortableDeviceApiLib.dll /r:Interop.PortableDeviceTypesLib.dll FujiUsbMtp.cs`
+- **Sandbox:** BLE, `netsh wlan`, `ipconfig`, `192.168.0.1:55740`, `git.exe`, and `gh.exe` require running outside the sandbox (`BypassSandbox: true`).
+
+## UI Design Rules (`artdanylov.com` / `HeadCamLink` Style)
+- **Palette (`ui_widgets.py`):** Unified deep obsidian `#0a0a0a` for window, header, footer, cards, `QScrollArea` (`QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget`), and `QStackedWidget`. Inputs & status chips `#161616`, buttons `#1a1a1a` (hover `#252525`, pressed `#121212`), preview/log/histogram wells `#060606`.
+- **Accent:** Burnt orange `ACCENT = "#e85d1a"`, `ACCENT_HOVER = "#ff6e2e"`, `ACCENT_PRESSED = "#c94d12"`, `ACCENT_LIGHT = "#ff9149"`, `ACCENT_TINT = "#2e1305"`; status `OK = "#3ecf6e"`, `WARN = "#ff9149"`, `ERR = "#d6433c"`, `IDLE = "#7a7a7a"`.
+- **No divider lines:** Keep `border: none` on headers, cards, `QGroupBox`, `QStatusBar`, `QStatusBar::item`, `QSplitter::handle { background: transparent; }`, and `QTabBar { qproperty-drawBase: 0; }`. Always call `app.setStyle("Fusion")` and `apply_dark_titlebar(window)` (Windows 10/11 dark titlebar via `dwmapi`).
+- **Gallery preview (`x100vi_gallery.py`):** Resizable right panel (`minimumWidth 420`, `5:4` splitter stretch, `gal_preview` stretch `1`, `_update_preview_pixmap()` on resize and splitter move).
+
+## Hardware & Protocol Invariants (X100VI FW 01.31)
+- **Dual Wi-Fi setup:** `WiFi` (`Intel(R) Wi-Fi 7 BE200 320MHz`) stays on internet (`ArtDanWifi5G`); `WiFi 6` (`TP-LINK Wireless USB Adapter`) is auto-selected for hidden `FUJIFILM-X100VI` (`192.168.0.1`).
+- **BLE daemon (`FujiBlePair.exe --daemon`):** Persistent stdin/stdout child (`shutter`, `focus`, `release`, `bulb_start`, `bulb_end`, `geotag <lat> <lon> <alt>`, `geoloc`, `time`, `vitals`, `backup`, `devinfo`, `wifi`, `wifi3`, `ping`, `quit`), 10s GATT keepalive (`Monitor.TryEnter(GattLock)`), 7-byte time sync (`b9bfd37f`), 23-byte geotag sync (`0f36ec14`). Exit code `3` after 60s BLE loss.
+  - Wi-Fi trigger **must** use `0x04` (`wifi`); `0x03` stays at `00-80`. Never re-send `0x04` while AP is starting (toggles `a68e3f66` back to `00-80`).
+- **Live View & Movie REC (XApp mode `22`, port `55742`):** Consumes `0xC001` post-shot previews via `0x9022` so Live View never stalls; `LiveViewThread` auto-restarts on >4.5s stall. `leave_liveview()` keeps ports `55741`/`55742` open per session to avoid `WinError 10061` on re-entry. Transport errors raise `FujiLinkError` -> GUI `_check_ptp_alive()` triggers reconnect ladder.
+  - Movie REC: `set_prop8(0xD246, 1)` (`UINT8`, `0`=Still, `1`=Movie), `0x9020 [0, 0]` start (save `tx_id`), `0x9021 [tx_id]` stop, `0xD2B7` movie crop mask (`1024x1024`).
+- **Touch AF (`0x9026` / `0x9027` / `0xD17C`):** Fixed `13x9` (117 pts, center `(7, 5)`; `0xD025` is unsupported on FW `01.31`). `0x9027` (`OC_FUJI_UNLOCK_S1`) **must** be called with empty params `[]` (passing `[0]` leaves `0xD209 AFStatus == 1` locked and blocks Exposure writes).
+- **Writable props in mode `22`:** `FilmSimulation` (`0xD001`), `WhiteBalance` (`0x5005`), `ColorTemperature` (`0xD017`, 2500–10000K), `ISO` (`0xD02A`), `MovieISO` (`0xD02B`), `DriveMode` (`0xD246`), `step_exposure_bias`, `step_fnumber`, `step_shutter_speed`, `CaptureDelay` (`0x5012`).
+- **Gallery (`CLIENT_STATE=20`):** `0x9054` ObjectInfo, `0x9055` thumbnails, `Rating:N` in `Keywords`, `0x9058 [rating, handle]` writes `0–5★`.
+- **Qt Thread Safety:** `BaseCameraWindow.append_log()` emits `_log_signal` so worker threads never touch `QPlainTextEdit` off the GUI thread. `faulthandler` writes native crashes to `crash_*.log`.
+- **Quirks / Unverified:** Camera `AUTO POWER OFF` kills Wi-Fi/PTP while BLE stays alive (BLE `0x04` cannot wake Wi-Fi AP from sleep -> `WIFI_TIMEOUT`). Still unverified on hardware: geotag `×1e7` scaling (`0f36ec14`), full-res RAW/JPG `DownloadThread` + `Delete`, Automation modes end-to-end.
