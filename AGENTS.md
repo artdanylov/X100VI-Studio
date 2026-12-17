@@ -5,7 +5,7 @@ Read `README.md` for user-facing overview and feature summary.
 ## Overview & Tech Stack
 - **What it does:** Windows 11 wireless Live View "tethering", remote Photo & Movie control, and Wireless SD Card Gallery for **FUJIFILM X100VI** (verified on FW `01.31`) over Bluetooth LE + Wi-Fi PTP/IP, plus USB WPD/MTP tools.
 - **Stack:** Python **3.13.17** + **PySide6 6.12.0** (Qt 6, `Fusion` style) + two C#/.NET Framework 4 helpers (`FujiBlePair.exe` for WinRT BLE, `FujiUsbMtp.exe` for WPD/MTP).
-- **Repo & Release:** Public GitHub `https://github.com/artdanylov/X100VI-Studio` · Latest release: **`v1.0.2`** (`dist\X100VI_Studio_win64.zip`).
+- **Repo & Release:** Public GitHub `https://github.com/artdanylov/X100VI-Studio` · Latest release: **`v1.0.3`** (`dist\X100VI_Studio_win64.zip`).
 - **Author & Links:** Artem Danylov · `https://www.artdanylov.com` · Donate: `https://artdanylov.com/donate` (footer link `Buy me a coffee` in app + `README.md`; no `.github/FUNDING.yml` or Ko-fi badges).
 - **Intentional Exclusions:** PySide6 only (never PySide2/PyQt5); keep WinRT BLE in `FujiBlePair.cs` (PowerShell 5.1 breaks WinRT `IBuffer`/callbacks); keep USB MTP in `FujiUsbMtp.cs` (no Zadig driver swap).
 
@@ -18,7 +18,7 @@ Read `README.md` for user-facing overview and feature summary.
   - `ui_widgets.py` — Centralized dark theme (`STYLESHEET`), `apply_dark_titlebar()`, `Card`, `StatusChip`, `HistogramWidget`, `FocusMeterBar`, `LiveViewWidget`.
   - `fuji_ptpip.py` — Fujifilm PTP/IP protocol client (`FujiPtpIpClient`, `FujiLinkError`).
   - `workers.py` — `BleDaemonThread`, `WifiConnectWorker`, `TaskWorker`, `LiveViewThread`, `GalleryLoaderThread`, `DownloadThread`.
-  - `wifi_utils.py` (`netsh wlan` helpers) · `focus_assist.py` (peaking/sharpness/histogram) · `updater.py` (GitHub Releases auto-updater, `APP_VERSION = "1.0.2"`).
+  - `wifi_utils.py` (`netsh wlan` helpers) · `focus_assist.py` (peaking/sharpness/histogram) · `updater.py` (GitHub Releases auto-updater, `APP_VERSION = "1.0.3"`).
   - `automation.py` (5-mode Automation suite) · `recipe_studio.py` + `fuji_fp1.py` (`.FP1` XML <-> `0xD185` RAW profile codec & USB RAW converter).
 - **Native helpers:** `FujiBlePair.cs` -> `FujiBlePair.exe`; `FujiUsbMtp.cs` -> `FujiUsbMtp.exe` (uses `Interop.PortableDeviceApiLib.dll` + `Interop.PortableDeviceTypesLib.dll`).
 - **Ignored / local dirs:** `dist/`, `build/`, `downloads/`, `logs/`, `*.log`, `HANDOFF.md`.
