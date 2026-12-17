@@ -221,6 +221,12 @@ class UpdateDialog(QtWidgets.QDialog):
         self._dl: UpdateDownloadThread | None = None
         self.setWindowTitle(f"X100VI Studio — Update {info.tag}")
         self.resize(520, 380)
+        try:
+            from ui_widgets import apply_dark_titlebar
+
+            apply_dark_titlebar(self)
+        except Exception:
+            pass
 
         lay = QtWidgets.QVBoxLayout(self)
         lay.setSpacing(10)

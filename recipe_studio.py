@@ -10,7 +10,7 @@ from typing import Callable
 from PySide6 import QtCore, QtGui, QtWidgets
 
 import fuji_fp1
-from ui_widgets import ACCENT, ERR, OK, STYLESHEET, Card
+from ui_widgets import ACCENT, ERR, OK, STYLESHEET, Card, apply_dark_titlebar
 from workers import TaskWorker
 
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -68,6 +68,7 @@ class RecipeStudioDialog(QtWidgets.QDialog):
         self.setWindowTitle("FUJIFILM X100VI — Recipe Studio (.FP1 & USB Hardware RAW)")
         self.resize(1240, 820)
         self.setStyleSheet(STYLESHEET)
+        apply_dark_titlebar(self)
 
         self.usb_exe = usb_exe
         self.default_dir = default_dir
@@ -166,7 +167,7 @@ class RecipeStudioDialog(QtWidgets.QDialog):
         )
         self.preview_lbl.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.preview_lbl.setMinimumSize(520, 380)
-        self.preview_lbl.setStyleSheet("background:#080808; border:none; border-radius:10px; color:#7a7a7a; padding:16px;")
+        self.preview_lbl.setStyleSheet("background:#0A0B0D; border:none; border-radius:12px; color:#7A7D85; padding:16px;")
         lv.addWidget(self.preview_lbl, 1)
 
         act_row = QtWidgets.QHBoxLayout()

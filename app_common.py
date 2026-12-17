@@ -18,7 +18,20 @@ import fuji_fp1
 import updater
 import wifi_utils
 from fuji_ptpip import FUJI_CMD_PORT, PROP_NAMES, FujiPtpIpClient, format_battery, format_prop
-from ui_widgets import ACCENT, ACCENT_LIGHT, ERR, FG_MUTED, OK, STYLESHEET, Card, StatusChip, apply_dark_titlebar
+from ui_widgets import (
+    ACCENT,
+    ACCENT_LIGHT,
+    BG_CARD_ALT,
+    ERR,
+    FG_MUTED,
+    OK,
+    STYLESHEET,
+    Card,
+    SegmentedBar,
+    StatusChip,
+    ToggleSwitch,
+    apply_dark_titlebar,
+)
 from workers import BleDaemonThread, TaskWorker, WifiConnectWorker
 
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -157,10 +170,17 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
 
         self.tabs = QtWidgets.QTabWidget()
         self.tabs.setDocumentMode(True)
+        self.tabs.tabBar().hide()
         self._add_mode_tabs(self.tabs)
-        self.tabs.addTab(self._build_settings_tab(), "  SETTINGS  ")
-        self.tabs.addTab(self._build_log_tab(), "  LOG  ")
+        self.tabs.addTab(self._build_settings_tab(), "Settings")
+        self.tabs.addTab(self._build_log_tab(), "Log")
         v.addWidget(self.tabs, 1)
+
+        nav_labels = [self.tabs.tabText(i).strip().title() for i in range(self.tabs.count())]
+        self.nav_seg.set_items(nav_labels)
+        self.nav_seg.set_index(self.tabs.currentIndex())
+        self.nav_seg.index_changed.connect(self.tabs.setCurrentIndex)
+        self.tabs.currentChanged.connect(self.nav_seg.set_index)
 
         sb = self.statusBar()
         self.lbl_author = QtWidgets.QLabel(
@@ -170,9 +190,11 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         )
         self.lbl_author.setObjectName("muted")
         self.lbl_author.setOpenExternalLinks(True)
+        self.lbl_status = label("Idle", "muted")
         self.lbl_fps = label("", "muted")
         self.lbl_busy = label("", "muted")
         sb.addWidget(self.lbl_author)
+        sb.addPermanentWidget(self.lbl_status)
         sb.addPermanentWidget(self.lbl_busy)
         sb.addPermanentWidget(self.lbl_fps)
 
@@ -183,33 +205,41 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         hdr = QtWidgets.QFrame()
         hdr.setObjectName("header")
         lay = QtWidgets.QHBoxLayout(hdr)
-        lay.setContentsMargins(16, 8, 16, 8)
-        lay.setSpacing(10)
-        brand = QtWidgets.QVBoxLayout()
-        brand.setSpacing(0)
+        lay.setContentsMargins(16, 10, 16, 10)
+        lay.setSpacing(12)
+
+        brand = QtWidgets.QHBoxLayout()
+        brand.setSpacing(8)
         brand.addWidget(label("X100VI Studio", "brand"))
         brand.addWidget(label(self._brand_sub, "brandSub"))
         lay.addLayout(brand)
-        lay.addSpacing(18)
+        lay.addStretch(1)
+
+        self.nav_seg = SegmentedBar()
+        lay.addWidget(self.nav_seg)
+        lay.addStretch(1)
+
+        chips = QtWidgets.QHBoxLayout()
+        chips.setSpacing(6)
         self.chip_ble = StatusChip("BLE")
         self.chip_wifi = StatusChip("Wi-Fi")
         self.chip_ptp = StatusChip("PTP/IP")
         self.chip_mode = StatusChip(self._mode_chip_name)
         for c in (self.chip_ble, self.chip_wifi, self.chip_ptp, self.chip_mode):
-            lay.addWidget(c)
-        lay.addSpacing(10)
-        self.lbl_status = label("Idle", "muted")
-        lay.addWidget(self.lbl_status, 1)
-        self.lbl_battery = label("🔋 -", "value")
-        self.lbl_battery.setToolTip("Camera battery (PTP/IP)")
+            chips.addWidget(c)
+        lay.addLayout(chips)
+
         self.lbl_shots = label("", "muted")
+        self.lbl_battery = label("BAT —", "pillValue")
+        self.lbl_battery.setToolTip("Camera battery (PTP/IP)")
         lay.addWidget(self.lbl_shots)
         lay.addWidget(self.lbl_battery)
-        self.btn_update = button("", "A newer version of X100VI Studio is available on GitHub", "primary")
+
+        self.btn_update = button("", "A newer version of X100VI Studio is available on GitHub", "pillPrimary")
         self.btn_update.setVisible(False)
         self.btn_update.clicked.connect(self._open_update_dialog)
-        self.btn_connect = button("Connect", "BLE -> camera Wi-Fi AP -> PTP/IP", "primary")
-        self.btn_disconnect = button("Disconnect", "Close PTP/IP and quit BLE", "danger")
+        self.btn_connect = button("Connect", "BLE -> camera Wi-Fi AP -> PTP/IP", "pillPrimary")
+        self.btn_disconnect = button("Disconnect", "Close PTP/IP and quit BLE", "pillDanger")
         self.btn_connect.clicked.connect(self.connect_pipeline)
         self.btn_disconnect.clicked.connect(self.disconnect_all)
         lay.addWidget(self.btn_update)
@@ -219,10 +249,12 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
 
     # ------------------------------------------------------------ SETTINGS / LOG
     def _build_settings_tab(self) -> QtWidgets.QWidget:
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
         tab = QtWidgets.QWidget()
         grid = QtWidgets.QGridLayout(tab)
-        grid.setContentsMargins(14, 14, 14, 14)
-        grid.setSpacing(12)
+        grid.setContentsMargins(18, 16, 18, 16)
+        grid.setSpacing(14)
 
         net = Card("Network")
         f = QtWidgets.QFormLayout()
@@ -239,13 +271,13 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         grid.addWidget(net, 0, 0)
 
         auto = Card("Connection & Behavior")
-        self.chk_auto_start = QtWidgets.QCheckBox("Connect automatically on launch")
-        self.chk_auto_wifi = QtWidgets.QCheckBox("Start camera Wi-Fi as soon as BLE is ready")
-        self.chk_reconnect = QtWidgets.QCheckBox("Keepalive + auto-reconnect (BLE / Wi-Fi / PTP)")
-        self.chk_auto_lv = QtWidgets.QCheckBox("Start mode automatically after connecting")
-        self.chk_keep_ble = QtWidgets.QCheckBox("Keep BLE always on")
+        self.chk_auto_start = ToggleSwitch("Connect automatically on launch", row_style=True)
+        self.chk_auto_wifi = ToggleSwitch("Start camera Wi-Fi as soon as BLE is ready", row_style=True)
+        self.chk_reconnect = ToggleSwitch("Keepalive + auto-reconnect (BLE / Wi-Fi / PTP)", row_style=True)
+        self.chk_auto_lv = ToggleSwitch("Start mode automatically after connecting", row_style=True)
+        self.chk_keep_ble = ToggleSwitch("Keep BLE always on", row_style=True)
         self.chk_keep_ble.setToolTip("Keep BLE connected after Wi-Fi + PTP/IP is up (needed for BLE Shutter / Bulb / Geotag)")
-        self.chk_restore_exit = QtWidgets.QCheckBox("Restore home Wi-Fi on exit")
+        self.chk_restore_exit = ToggleSwitch("Restore home Wi-Fi on exit", row_style=True)
         for c in (self.chk_auto_start, self.chk_auto_wifi, self.chk_reconnect, self.chk_auto_lv, self.chk_restore_exit):
             c.setChecked(True)
             auto.body.addWidget(c)
@@ -265,7 +297,7 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
         grid.addWidget(auto, 0, 1)
 
         ble = Card("Bluetooth")
-        self.chk_hide_geotag = QtWidgets.QCheckBox("Hide Windows geotag")
+        self.chk_hide_geotag = ToggleSwitch("Hide Windows geotag", row_style=True)
         self.chk_hide_geotag.setToolTip(
             "When unchecked, automatically reads Windows Location and sends it to the camera over BLE. "
             "When checked, sends 0,0,0 to keep the BLE handshake stable without sharing location."
@@ -293,7 +325,7 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
             b_usb_res.clicked.connect(self._usb_restore)
             b_usb_raw = button("Convert .RAF (+ .FP1)…", "Quick hardware X-Processor 5 RAW conversion over USB")
             b_usb_raw.clicked.connect(self._usb_raw_convert)
-            b_recipe_studio = button("🎞 Recipe Studio (.FP1 / USB RAW)…", "Visual Fuji Recipe Editor, .FP1 creator & batch USB RAW converter", "primary")
+            b_recipe_studio = button("Recipe Studio (.FP1 / USB RAW)…", "Visual Fuji Recipe Editor, .FP1 creator & batch USB RAW converter", "primary")
             b_recipe_studio.clicked.connect(lambda: self.open_recipe_studio())
             usb.body.addLayout(hbox(b_usb_info, b_usb_bak, b_usb_res))
             usb.body.addLayout(hbox(b_recipe_studio, b_usb_raw, None))
@@ -301,20 +333,34 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
             grid.addWidget(usb, 1, 1)
         grid.setRowStretch(2, 1)
         self._populate_adapters()
-        return tab
+        scroll.setWidget(tab)
+        return scroll
 
     def _build_log_tab(self) -> QtWidgets.QWidget:
         tab = QtWidgets.QWidget()
         v = QtWidgets.QVBoxLayout(tab)
-        v.setContentsMargins(10, 10, 10, 10)
-        self.chk_log_notify = QtWidgets.QCheckBox("Show BLE NOTIFY/POLL lines")
+        v.setContentsMargins(14, 12, 14, 12)
+        v.setSpacing(10)
+
+        dock = QtWidgets.QFrame()
+        dock.setObjectName("dockBar")
+        dl = hbox(spacing=8)
+        dl.setContentsMargins(12, 8, 12, 8)
+        self.chk_log_notify = ToggleSwitch("Show BLE NOTIFY/POLL lines")
         b_clear = button("Clear")
         b_save = button("Save…")
         b_props = button("Dump camera props", "Print every property seen in the events list")
         b_clear.clicked.connect(lambda: self.log_box.clear())
         b_save.clicked.connect(self._save_log)
         b_props.clicked.connect(self._dump_props)
-        v.addLayout(hbox(self.chk_log_notify, None, b_props, b_clear, b_save))
+        dl.addWidget(self.chk_log_notify)
+        dl.addStretch(1)
+        dl.addWidget(b_props)
+        dl.addWidget(b_clear)
+        dl.addWidget(b_save)
+        dock.setLayout(dl)
+        v.addWidget(dock)
+
         self.log_box = QtWidgets.QPlainTextEdit()
         self.log_box.setReadOnly(True)
         self.log_box.setMaximumBlockCount(8000)
@@ -638,11 +684,11 @@ class BaseCameraWindow(QtWidgets.QMainWindow):
     def _update_prop_ui(self) -> None:
         p = self.ptp
         if p.battery:
-            self.lbl_battery.setText(f"🔋 {format_battery(p.battery)}")
+            self.lbl_battery.setText(f"BAT {format_battery(p.battery)}")
         parts: list[str] = []
         if p.movie_remaining:
             mins = p.movie_remaining // 60
-            parts.append(f"🎬 {mins}m")
+            parts.append(f"REC {mins}m")
         if p.shots_remaining:
             parts.append(f"{p.shots_remaining} shots")
         if parts:

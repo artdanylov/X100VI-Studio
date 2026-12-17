@@ -9,7 +9,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from app_common import BaseCameraWindow, button, hbox, label, run_app
 from fuji_ptpip import PtpObjectInfo
-from ui_widgets import OK, Card
+from ui_widgets import ACCENT_LIGHT, BG_WELL, FG_MUTED, OK, Card, ToggleSwitch
 from workers import DownloadThread, GalleryLoaderThread
 
 
@@ -29,7 +29,7 @@ class GalleryWindow(BaseCameraWindow):
         self.lbl_fps.setText("Gallery: idle")
 
     def _add_mode_tabs(self, tabs: QtWidgets.QTabWidget) -> None:
-        tabs.addTab(self._build_gallery_tab(), "  GALLERY  ")
+        tabs.addTab(self._build_gallery_tab(), "Gallery")
 
     @staticmethod
     def _load_local_pixmap(path: Path) -> QtGui.QPixmap:
@@ -41,8 +41,9 @@ class GalleryWindow(BaseCameraWindow):
     def _build_gallery_tab(self) -> QtWidgets.QWidget:
         tab = QtWidgets.QWidget()
         v = QtWidgets.QVBoxLayout(tab)
-        v.setContentsMargins(10, 10, 10, 10)
-        self.btn_gal_load = button("⟳ Load", "Read SD card contents")
+        v.setContentsMargins(14, 12, 14, 12)
+        v.setSpacing(10)
+        self.btn_gal_load = button("↻ Load", "Read SD card contents", "primary")
         self.combo_gal_filter = QtWidgets.QComboBox()
         self.combo_gal_filter.setToolTip("Filter by file format")
         self.combo_gal_filter.addItems(["All types", "JPEG", "RAW (.RAF)", "Video (.MOV)"])
@@ -56,35 +57,53 @@ class GalleryWindow(BaseCameraWindow):
         self.combo_gal_date = QtWidgets.QComboBox()
         self.combo_gal_date.setToolTip("Filter by capture date")
         self.combo_gal_date.addItem("All dates", "")
-        self.combo_gal_date.setMinimumWidth(120)
+        self.combo_gal_date.setMinimumWidth(115)
         self.combo_gal_date.currentIndexChanged.connect(self._apply_gallery_filter)
 
-        self.chk_only_new = QtWidgets.QCheckBox("New only")
+        self.chk_only_new = ToggleSwitch("New only")
         self.chk_only_new.setToolTip("Show only files not yet in the downloads folder")
         self.chk_only_new.toggled.connect(self._apply_gallery_filter)
 
         self.edit_gal_search = QtWidgets.QLineEdit()
         self.edit_gal_search.setPlaceholderText("Filter filename…")
         self.edit_gal_search.setClearButtonEnabled(True)
-        self.edit_gal_search.setMaximumWidth(150)
+        self.edit_gal_search.setMaximumWidth(145)
         self.edit_gal_search.textChanged.connect(self._apply_gallery_filter)
 
-        self.btn_gal_dl = button("⬇ Download selected")
-        self.btn_gal_dl_all = button("⬇ Visible")
-        self.btn_gal_sync = button("⇅ Sync new", "Download every visible file not yet in the downloads folder")
-        self.btn_gal_del = button("🗑 Delete", "Delete selected files from the SD card", "danger")
-        self.btn_gal_stop = button("■ Stop")
-        self.chk_full_res = QtWidgets.QCheckBox("Full resolution")
+        self.btn_gal_dl = button("Download", "Download selected files")
+        self.btn_gal_dl_all = button("Visible", "Download all visible files")
+        self.btn_gal_sync = button("Sync new", "Download every visible file not yet in the downloads folder")
+        self.btn_gal_del = button("Delete", "Delete selected files from the SD card", "danger")
+        self.btn_gal_stop = button("Stop", "Stop current transfer")
+        self.chk_full_res = ToggleSwitch("Full res")
         self.chk_full_res.setChecked(True)
         self.chk_full_res.setToolTip("Unchecked: fast ~600 KB JPEG preview")
-        self.btn_open_dl = button("📁 Open folder")
-        v.addLayout(
-            hbox(
-                self.btn_gal_load, self.combo_gal_filter, self.combo_gal_rating, self.combo_gal_date,
-                self.chk_only_new, self.edit_gal_search, 8, self.btn_gal_dl, self.btn_gal_dl_all, self.btn_gal_sync,
-                self.btn_gal_stop, self.chk_full_res, None, self.btn_gal_del, self.btn_open_dl,
-            )
+        self.btn_open_dl = button("Open folder", "Open downloads folder")
+
+        dock = QtWidgets.QFrame()
+        dock.setObjectName("dockBar")
+        dock_lay = hbox(
+            self.btn_gal_load,
+            self.combo_gal_filter,
+            self.combo_gal_rating,
+            self.combo_gal_date,
+            self.chk_only_new,
+            self.edit_gal_search,
+            6,
+            self.btn_gal_dl,
+            self.btn_gal_dl_all,
+            self.btn_gal_sync,
+            self.btn_gal_stop,
+            self.chk_full_res,
+            None,
+            self.btn_gal_del,
+            self.btn_open_dl,
+            spacing=8,
         )
+        dock_lay.setContentsMargins(10, 8, 10, 8)
+        dock.setLayout(dock_lay)
+        v.addWidget(dock)
+
         split = QtWidgets.QSplitter(QtCore.Qt.Orientation.Horizontal)
         self.gal_list = QtWidgets.QListWidget()
         self.gal_list.setViewMode(QtWidgets.QListView.ViewMode.IconMode)
@@ -98,30 +117,32 @@ class GalleryWindow(BaseCameraWindow):
         split.addWidget(self.gal_list)
 
         side = Card("Selected")
-        side.setMinimumWidth(420)
+        side.setMinimumWidth(440)
         self.gal_preview = QtWidgets.QLabel("Select an image")
         self.gal_preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        self.gal_preview.setMinimumSize(400, 360)
+        self.gal_preview.setMinimumSize(420, 360)
         self.gal_preview.setSizePolicy(
             QtWidgets.QSizePolicy.Policy.Ignored,
             QtWidgets.QSizePolicy.Policy.Expanding,
         )
-        self.gal_preview.setStyleSheet("background:#060606; border-radius:8px; color:#7a7a7a;")
+        self.gal_preview.setStyleSheet(f"background:{BG_WELL}; border-radius:12px; color:{FG_MUTED};")
         self.gal_meta = label("No selection", "muted")
         self.gal_meta.setWordWrap(True)
         self.gal_meta.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
 
-        rate_row = QtWidgets.QHBoxLayout()
-        rate_row.setSpacing(4)
-        rate_row.addWidget(label("Rating", "muted"))
+        rate_track = QtWidgets.QFrame()
+        rate_track.setObjectName("segTrack")
+        rate_pill = QtWidgets.QHBoxLayout(rate_track)
+        rate_pill.setContentsMargins(3, 3, 3, 3)
+        rate_pill.setSpacing(2)
         self.rating_btns: list[QtWidgets.QPushButton] = []
         for stars in range(0, 6):
             txt = "☆" if stars == 0 else f"{stars}★"
-            b = button(txt, f"Set camera rating to {stars} star(s) (0x9058)", "tool", checkable=True)
+            b = button(txt, f"Set camera rating to {stars} star(s) (0x9058)", "segAccent", checkable=True)
             b.clicked.connect(lambda _c=False, s=stars: self.set_selected_rating_async(s))
             self.rating_btns.append(b)
-            rate_row.addWidget(b)
-        rate_row.addStretch(1)
+            rate_pill.addWidget(b)
+        rate_row = hbox(label("Rating", "muted"), rate_track, None, spacing=8)
 
         self.dl_progress = QtWidgets.QProgressBar()
         self.dl_label = label("", "muted")
@@ -330,7 +351,7 @@ class GalleryWindow(BaseCameraWindow):
             self.gal_preview.setText("No preview (RAW / video)")
         stars_html = ("★" * oi.rating + "☆" * (5 - oi.rating)) if oi.rating else "Unrated (☆)"
         self.gal_meta.setText(
-            f"<b>{oi.filename}</b><br>Rating: <span style='color:#ff9149'>{stars_html}</span><br>"
+            f"<b>{oi.filename}</b><br>Rating: <span style='color:{ACCENT_LIGHT}'>{stars_html}</span><br>"
             f"Size: {oi.compressed_size / 1048576:.2f} MB<br>"
             f"Resolution: {oi.img_width} x {oi.img_height}<br>Date: {oi.date_created}<br>Handle: 0x{oi.handle:08X}"
             + (f"<br><span style='color:{OK}'>Downloaded</span>" if local.exists() else "")

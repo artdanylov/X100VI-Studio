@@ -16,7 +16,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 import updater
 from app_common import APP_DIR
-from ui_widgets import ACCENT, ACCENT_LIGHT, BG_BTN_HOVER, BG_INPUT, STYLESHEET, apply_dark_titlebar
+from ui_widgets import ACCENT, ACCENT_LIGHT, BG_CARD, BG_CARD_ALT, STYLESHEET, apply_dark_titlebar
 
 
 class ModeLauncherDialog(QtWidgets.QDialog):
@@ -26,50 +26,59 @@ class ModeLauncherDialog(QtWidgets.QDialog):
         super().__init__()
         self.selected_mode: str = ""
         self.setWindowTitle(f"X100VI Studio v{updater.APP_VERSION}")
-        self.setFixedSize(460, 290)
+        self.setFixedSize(480, 345)
         self.setStyleSheet(
             STYLESHEET
             + f"""
             QPushButton#modeBtn {{
                 text-align: left;
-                padding: 14px 18px;
-                border-radius: 10px;
-                background: {BG_INPUT};
+                padding: 16px 18px;
+                border-radius: 14px;
+                background: {BG_CARD};
                 border: 1px solid transparent;
-                font-size: 14px;
+                font-size: 13.5px;
                 font-weight: 700;
             }}
             QPushButton#modeBtn:hover {{
                 border-color: {ACCENT};
-                background: {BG_BTN_HOVER};
+                background: {BG_CARD_ALT};
             }}
             """
         )
         apply_dark_titlebar(self)
 
         root = QtWidgets.QVBoxLayout(self)
-        root.setContentsMargins(22, 20, 22, 16)
+        root.setContentsMargins(24, 22, 24, 18)
         root.setSpacing(12)
 
+        top_row = QtWidgets.QHBoxLayout()
+        top_row.setSpacing(8)
         hdr = QtWidgets.QLabel("X100VI Studio")
         hdr.setObjectName("brand")
+        hdr.setStyleSheet("font-size: 16pt; font-weight: 700;")
+        badge = QtWidgets.QLabel("X100VI")
+        badge.setObjectName("brandSub")
+        top_row.addWidget(hdr)
+        top_row.addWidget(badge)
+        top_row.addStretch(1)
+        root.addLayout(top_row)
+
         sub = QtWidgets.QLabel("Choose workspace mode to connect to your FUJIFILM X100VI")
         sub.setObjectName("muted")
-        root.addWidget(hdr)
         root.addWidget(sub)
-        root.addSpacing(4)
+        root.addSpacing(6)
 
         b_lv = QtWidgets.QPushButton(
-            "📷  Live View & Shoot\n"
-            "      Touch AF · Movie REC · Focus Peaking · Exposure & Film Simulations"
+            "Live View & Shoot\n"
+            "Touch AF · Movie REC · Exposure Dials · Film Simulations"
         )
         b_lv.setObjectName("modeBtn")
         b_lv.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
         b_lv.clicked.connect(lambda: self._pick("liveview"))
 
         b_gal = QtWidgets.QPushButton(
-            "🖼  Gallery & SD Import\n"
-            "      Browse SD Card · 0–5★ Ratings · Full-Res & Preview Download"
+            "Gallery & SD Import\n"
+            "Browse SD Card · 0–5★ Ratings · Full-Res & Preview Sync"
         )
         b_gal.setObjectName("modeBtn")
         b_gal.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)

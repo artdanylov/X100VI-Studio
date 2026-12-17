@@ -43,12 +43,15 @@ from fuji_ptpip import (
 )
 from ui_widgets import (
     ERR,
+    FG_MUTED,
     OK,
     WARN,
     Card,
+    ExposureTile,
     FocusMeterBar,
     HistogramWidget,
     LiveViewWidget,
+    ToggleSwitch,
 )
 from workers import LiveViewThread
 
@@ -92,7 +95,7 @@ class LiveViewWindow(BaseCameraWindow):
         self.lbl_fps.setText("LV: -")
 
     def _add_mode_tabs(self, tabs: QtWidgets.QTabWidget) -> None:
-        tabs.addTab(self._build_shoot_tab(), "  SHOOT  ")
+        tabs.addTab(self._build_shoot_tab(), "Shoot")
         self.automation: AutomationWidget | None = None
         if self._enable_automation:
             self.automation = AutomationWidget(
@@ -105,7 +108,7 @@ class LiveViewWindow(BaseCameraWindow):
                 props_refresh_cb=self._update_prop_ui,
                 get_current_af_point=self._current_af_point,
             )
-            tabs.addTab(self.automation, "  AUTOMATION  ")
+            tabs.addTab(self.automation, "Automation")
 
     def _send_ble_threadsafe(self, cmd: str) -> bool:
         d = self._daemon
@@ -136,13 +139,14 @@ class LiveViewWindow(BaseCameraWindow):
         tab = QtWidgets.QWidget()
         split = QtWidgets.QSplitter(QtCore.Qt.Orientation.Horizontal)
         outer = QtWidgets.QHBoxLayout(tab)
-        outer.setContentsMargins(10, 10, 10, 10)
+        outer.setContentsMargins(14, 12, 14, 12)
+        outer.setSpacing(12)
         outer.addWidget(split)
 
         left = QtWidgets.QWidget()
         lv = QtWidgets.QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
-        lv.setSpacing(8)
+        lv.setSpacing(10)
         self.lv = LiveViewWidget()
         self.lv.placeholder = (
             "Turn the camera ON (Bluetooth enabled) and press  Connect.\n\n"
@@ -158,11 +162,11 @@ class LiveViewWindow(BaseCameraWindow):
         self.combo_grid.addItems(["No grid", "Thirds", "Golden", "Square", "Video 16:9", "Vertical 9:16", "Cinema 2.39:1", "Safe 90%"])
         self.combo_grid.setCurrentIndex(1)
         self.combo_grid.currentIndexChanged.connect(lambda i: self._set_lv("grid_mode", i))
-        self.chk_cross = QtWidgets.QCheckBox("Crosshair")
+        self.chk_cross = ToggleSwitch("Crosshair")
         self.chk_cross.toggled.connect(lambda b: self._set_lv("show_crosshair", b))
-        self.chk_afgrid = QtWidgets.QCheckBox("AF grid")
+        self.chk_afgrid = ToggleSwitch("AF grid")
         self.chk_afgrid.toggled.connect(lambda b: self._set_lv("show_af_grid", b))
-        self.chk_peak = QtWidgets.QCheckBox("Peaking")
+        self.chk_peak = ToggleSwitch("Peaking")
         self.chk_peak.setToolTip("Software focus peaking")
         self.chk_peak.toggled.connect(self._apply_assist_settings)
         self.combo_peak_color = QtWidgets.QComboBox()
@@ -171,40 +175,56 @@ class LiveViewWindow(BaseCameraWindow):
         self.slider_peak = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
         self.slider_peak.setRange(0, 100)
         self.slider_peak.setValue(45)
-        self.slider_peak.setFixedWidth(90)
+        self.slider_peak.setFixedWidth(84)
         self.slider_peak.setToolTip("Peaking sensitivity")
         self.slider_peak.valueChanged.connect(self._apply_assist_settings)
-        self.chk_loupe = QtWidgets.QCheckBox("Loupe")
+        self.chk_loupe = ToggleSwitch("Loupe")
         self.chk_loupe.setToolTip("Magnified view around the AF point (mouse wheel = zoom)")
         self.chk_loupe.toggled.connect(lambda b: self._set_lv("show_loupe", b))
-        self.chk_hud = QtWidgets.QCheckBox("HUD")
+        self.chk_hud = ToggleSwitch("HUD")
         self.chk_hud.setChecked(True)
         self.chk_hud.toggled.connect(lambda b: self._set_lv("show_hud", b))
-        self.btn_snap = button("📷 Snapshot", "Save current Live View frame")
+        self.btn_snap = button("Snapshot", "Save current Live View frame")
         self.btn_snap.clicked.connect(self.save_lv_snapshot)
-        self.btn_lv_toggle = button("▶ Live View", "Start / stop Live View")
+        self.btn_lv_toggle = button("▶ Live View", "Start / stop Live View", "primary")
         self.btn_lv_toggle.clicked.connect(self.toggle_liveview)
-        lv.addLayout(
-            hbox(
-                self.btn_lv_toggle, 8, label("Grid", "muted"), self.combo_grid, self.chk_cross, self.chk_afgrid, 8,
-                self.chk_peak, self.combo_peak_color, self.slider_peak, self.chk_loupe, self.chk_hud, None, self.btn_snap,
-            )
+
+        dock = QtWidgets.QFrame()
+        dock.setObjectName("dockBar")
+        dock_lay = hbox(
+            self.btn_lv_toggle,
+            6,
+            self.combo_grid,
+            self.chk_cross,
+            self.chk_afgrid,
+            6,
+            self.chk_peak,
+            self.combo_peak_color,
+            self.slider_peak,
+            self.chk_loupe,
+            self.chk_hud,
+            None,
+            self.btn_snap,
+            spacing=8,
         )
+        dock_lay.setContentsMargins(10, 7, 10, 7)
+        dock.setLayout(dock_lay)
+        lv.addWidget(dock)
         split.addWidget(left)
 
         scroll = QtWidgets.QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setMinimumWidth(400)
-        scroll.setMaximumWidth(480)
+        scroll.setMinimumWidth(410)
+        scroll.setMaximumWidth(470)
         col = QtWidgets.QWidget()
         cl = QtWidgets.QVBoxLayout(col)
-        cl.setContentsMargins(4, 0, 4, 0)
-        cl.setSpacing(10)
+        cl.setContentsMargins(6, 0, 4, 0)
+        cl.setSpacing(12)
         cl.addWidget(self._build_capture_card())
-        cl.addWidget(self._build_focus_card())
         cl.addWidget(self._build_exposure_card())
         cl.addWidget(self._build_image_card())
+        cl.addWidget(self._build_focus_card())
         cl.addWidget(self._build_camera_info_card())
         cl.addStretch(1)
         scroll.setWidget(col)
@@ -215,23 +235,27 @@ class LiveViewWindow(BaseCameraWindow):
 
     def _build_capture_card(self) -> Card:
         card = Card("Capture")
-        self.btn_mode_still = button("📷 Still", "Switch camera to Still Photo mode (0xD246 = 0)", "segL", checkable=True)
-        self.btn_mode_movie = button("🎬 Movie", "Switch camera to Movie mode (0xD246 = 1)", "segR", checkable=True)
+        self.btn_mode_still = button("Still", "Switch camera to Still Photo mode (0xD246 = 0)", "segAccent", checkable=True)
+        self.btn_mode_movie = button("Movie", "Switch camera to Movie mode (0xD246 = 1)", "segAccent", checkable=True)
         self.btn_mode_still.setChecked(True)
         self.btn_mode_still.clicked.connect(lambda: self.set_movie_mode_async(False))
         self.btn_mode_movie.clicked.connect(lambda: self.set_movie_mode_async(True))
-        mode_bar = QtWidgets.QHBoxLayout()
-        mode_bar.setSpacing(0)
+
+        mode_track = QtWidgets.QFrame()
+        mode_track.setObjectName("segTrack")
+        mode_bar = QtWidgets.QHBoxLayout(mode_track)
+        mode_bar.setContentsMargins(3, 3, 3, 3)
+        mode_bar.setSpacing(3)
         mode_bar.addWidget(self.btn_mode_still, 1)
         mode_bar.addWidget(self.btn_mode_movie, 1)
-        card.body.addLayout(mode_bar)
+        card.body.addWidget(mode_track)
 
         self.btn_shutter = button("", "Shoot photo (PTP capture if connected, otherwise BLE shutter)", "shutter")
         self.btn_shutter.clicked.connect(self.shoot)
         self.btn_rec = button("REC", "Start / stop movie recording (0x9020 / 0x9021)", "rec", checkable=True)
         self.btn_rec.clicked.connect(self.toggle_movie_async)
         self.btn_rec.setVisible(False)
-        self.chk_af_before = QtWidgets.QCheckBox("AF before shot")
+        self.chk_af_before = ToggleSwitch("AF before shot", row_style=True)
         self.chk_af_before.setChecked(True)
         self.combo_trigger = QtWidgets.QComboBox()
         self.combo_trigger.addItems(["Auto (PTP → BLE)", "PTP/IP capture", "BLE shutter"])
@@ -310,59 +334,60 @@ class LiveViewWindow(BaseCameraWindow):
         card.body.addLayout(hbox(label("Sharpness", "muted"), self.focus_bar, self.btn_meter_reset))
         return card
 
-    def _stepper(self, on_down: Callable[[], None], on_up: Callable[[], None]) -> tuple[QtWidgets.QLabel, QtWidgets.QHBoxLayout]:
-        val = label("-", "value")
-        val.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        b1 = button("−", "", "tool")
-        b2 = button("+", "", "tool")
-        b1.clicked.connect(on_down)
-        b2.clicked.connect(on_up)
-        return val, hbox(b1, val, b2, spacing=4)
-
     def _build_exposure_card(self) -> Card:
         card = Card("Exposure")
-        self.btn_ae_lock = button(
-            "🔓 AE/AF Lock",
-            "Hold S1 half-press to lock Auto Exposure & Focus (requires SHUTTER AE = ON on camera; auto-releases when changing exposure)",
-            checkable=True,
+        t_f = ExposureTile(
+            "Aperture",
+            lambda: self.prop_async(lambda: self.ptp.step_fnumber(False), "Aperture −"),
+            lambda: self.prop_async(lambda: self.ptp.step_fnumber(True), "Aperture +"),
         )
-        self.btn_ae_lock.clicked.connect(self.toggle_ae_lock_async)
-        card.body.addWidget(self.btn_ae_lock)
-        form = QtWidgets.QFormLayout()
-        form.setHorizontalSpacing(10)
-        form.setVerticalSpacing(6)
+        t_ss = ExposureTile(
+            "Shutter",
+            lambda: self.prop_async(lambda: self.ptp.step_shutter_speed(False), "Shutter −"),
+            lambda: self.prop_async(lambda: self.ptp.step_shutter_speed(True), "Shutter +"),
+        )
+        t_ev = ExposureTile(
+            "EV",
+            lambda: self.prop_async(lambda: self.ptp.step_exposure_bias(False), "EV −"),
+            lambda: self.prop_async(lambda: self.ptp.step_exposure_bias(True), "EV +"),
+        )
+        self.lbl_f_val = t_f.value_label
+        self.lbl_ss_val = t_ss.value_label
+        self.lbl_ev_val = t_ev.value_label
+
+        dials = QtWidgets.QHBoxLayout()
+        dials.setSpacing(8)
+        dials.addWidget(t_f, 1)
+        dials.addWidget(t_ss, 1)
+        dials.addWidget(t_ev, 1)
+        card.body.addLayout(dials)
+
         self.combo_iso = QtWidgets.QComboBox()
         for k, name in ISO_NAMES.items():
             self.combo_iso.addItem(name, k)
         self.combo_iso.activated.connect(lambda _i: self._apply_combo(self.combo_iso, self.ptp.set_iso, "ISO"))
         self.lbl_iso_title = label("ISO", "muted")
-        form.addRow(self.lbl_iso_title, self.combo_iso)
-        self.lbl_f_val, f_row = self._stepper(
-            lambda: self.prop_async(lambda: self.ptp.step_fnumber(False), "Aperture −"),
-            lambda: self.prop_async(lambda: self.ptp.step_fnumber(True), "Aperture +"),
+        self.btn_ae_lock = button(
+            "AE/AF Lock",
+            "Hold S1 half-press to lock Auto Exposure & Focus (requires SHUTTER AE = ON on camera; auto-releases when changing exposure)",
+            checkable=True,
         )
-        f_row.addStretch(1)
-        form.addRow(label("Aperture", "muted"), f_row)
-        self.lbl_ss_val, ss_row = self._stepper(
-            lambda: self.prop_async(lambda: self.ptp.step_shutter_speed(False), "Shutter −"),
-            lambda: self.prop_async(lambda: self.ptp.step_shutter_speed(True), "Shutter +"),
-        )
-        ss_row.addStretch(1)
-        form.addRow(label("Shutter", "muted"), ss_row)
-        self.lbl_ev_val, ev_row = self._stepper(
-            lambda: self.prop_async(lambda: self.ptp.step_exposure_bias(False), "EV −"),
-            lambda: self.prop_async(lambda: self.ptp.step_exposure_bias(True), "EV +"),
-        )
-        ev_row.addStretch(1)
-        form.addRow(label("Exp. comp", "muted"), ev_row)
-        card.body.addLayout(form)
-        hint = label("X100VI dials win: set shutter/ISO dial to A and EV dial to C for remote control.", "muted")
-        hint.setWordWrap(True)
-        card.body.addWidget(hint)
+        self.btn_ae_lock.clicked.connect(self.toggle_ae_lock_async)
+
+        iso_row = QtWidgets.QHBoxLayout()
+        iso_row.setSpacing(8)
+        iso_row.addWidget(self.lbl_iso_title)
+        iso_row.addWidget(self.combo_iso, 1)
+        iso_row.addWidget(self.btn_ae_lock)
+        card.body.addLayout(iso_row)
+
         self.histogram = HistogramWidget()
         self.lbl_clip = label("", "muted")
         card.body.addWidget(self.histogram)
         card.body.addWidget(self.lbl_clip)
+        hint = label("X100VI dials win: set shutter/ISO dial to A and EV dial to C for remote control.", "muted")
+        hint.setWordWrap(True)
+        card.body.addWidget(hint)
         return card
 
     def _build_image_card(self) -> Card:
@@ -896,7 +921,7 @@ class LiveViewWindow(BaseCameraWindow):
         self.lbl_ro_movie.setVisible(p.movie_mode)
         locked = p.s1_locked
         self.btn_ae_lock.setChecked(locked)
-        self.btn_ae_lock.setText("🔒 AE/AF Locked" if locked else "🔓 AE/AF Lock")
+        self.btn_ae_lock.setText("● AE/AF Locked" if locked else "AE/AF Lock")
         for combo, val, fmt in (
             (self.combo_iso, active_iso, format_iso),
             (self.combo_filmsim, p.film_sim, format_film_sim),
@@ -920,7 +945,7 @@ class LiveViewWindow(BaseCameraWindow):
         self.lbl_ro_flash.setText(format_flash_mode(p.flash_mode) if p.flash_mode else "-")
         media_parts: list[str] = []
         if p.movie_remaining > 0:
-            media_parts.append(f"🎬 {p.movie_remaining // 60}m")
+            media_parts.append(f"REC {p.movie_remaining // 60}m")
         if p.shots_remaining > 0:
             media_parts.append(f"{p.shots_remaining} shots")
         if p.num_objects > 0:
@@ -946,7 +971,7 @@ class LiveViewWindow(BaseCameraWindow):
             self.lbl_ro_mframe.setText(f"{ar_txt} ({100 - mf.alpha}% mask)")
         self.lv.movie_crop_frame = mf.as_tuple() if (p.movie_mode and mf is not None and mf.is_active) else None
         st = p.af_status
-        col = {2: OK, 3: ERR, 1: WARN}.get(st, "#7a7a7a")
+        col = {2: OK, 3: ERR, 1: WARN}.get(st, FG_MUTED)
         self.lbl_af_status.setText(f"<span style='color:{col}'>AF {format_af_status(st) if st else 'idle'}</span>")
         self.lv.af_cols, self.lv.af_rows = p.focus_grid
         if p.focus_point != self._last_cam_fp:
@@ -960,7 +985,7 @@ class LiveViewWindow(BaseCameraWindow):
         self.lbl_af_point.setText(f"Point: {fx},{fy}  ({p.focus_grid[0]}x{p.focus_grid[1]})" if fx else f"Point: -  ({p.focus_grid[0]}x{p.focus_grid[1]})")
         ae_prefix = "AE-L   " if locked else ""
         self.lv.hud_left = f"{ae_prefix}ISO {iso}   {fnum}   {ss}   {ev}"
-        self.lv.hud_right = f"{format_film_sim(p.film_sim) if p.film_sim else ''}   🔋{format_battery(p.battery)}"
+        self.lv.hud_right = f"{format_film_sim(p.film_sim) if p.film_sim else ''}   BAT {format_battery(p.battery)}"
         self.lv.rec = p.movie_recording
         if self._lv_thread:
             self._lv_thread.roi = self.lv.af_roi_norm()

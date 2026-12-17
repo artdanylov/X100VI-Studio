@@ -43,11 +43,12 @@ Read `README.md` for user-facing overview and feature summary.
   - `FujiUsbMtp.cs`: `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /out:FujiUsbMtp.exe /r:Interop.PortableDeviceApiLib.dll /r:Interop.PortableDeviceTypesLib.dll FujiUsbMtp.cs`
 - **Sandbox:** BLE, `netsh wlan`, `ipconfig`, `192.168.0.1:55740`, `git.exe`, and `gh.exe` require running outside the sandbox (`BypassSandbox: true`).
 
-## UI Design Rules (`artdanylov.com` / `HeadCamLink` Style)
-- **Palette (`ui_widgets.py`):** Unified deep obsidian `#0a0a0a` for window, header, footer, cards, `QScrollArea` (`QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget`), and `QStackedWidget`. Inputs & status chips `#161616`, buttons `#1a1a1a` (hover `#252525`, pressed `#121212`), preview/log/histogram wells `#060606`.
-- **Accent:** Burnt orange `ACCENT = "#e85d1a"`, `ACCENT_HOVER = "#ff6e2e"`, `ACCENT_PRESSED = "#c94d12"`, `ACCENT_LIGHT = "#ff9149"`, `ACCENT_TINT = "#2e1305"`; status `OK = "#3ecf6e"`, `WARN = "#ff9149"`, `ERR = "#d6433c"`, `IDLE = "#7a7a7a"`.
-- **No divider lines:** Keep `border: none` on headers, cards, `QGroupBox`, `QStatusBar`, `QStatusBar::item`, `QSplitter::handle { background: transparent; }`, and `QTabBar { qproperty-drawBase: 0; }`. Always call `app.setStyle("Fusion")` and `apply_dark_titlebar(window)` (Windows 10/11 dark titlebar via `dwmapi`).
-- **Gallery preview (`x100vi_gallery.py`):** Resizable right panel (`minimumWidth 420`, `5:4` splitter stretch, `gal_preview` stretch `1`, `_update_preview_pixmap()` on resize and splitter move).
+## UI Design Rules (macOS Sequoia Dark × FUJIFILM XApp Style)
+- **Palette (`ui_widgets.py`):** Matte dark-graphite canvas `BG_ROOT = "#111214"`, unified macOS toolbar & status bar `BG_HEADER = "#16171A"`, inset-grouped rounded cards `BG_CARD = "#1B1C20"`, nested tiles/chips `BG_CARD_ALT = "#212328"`, inputs `BG_INPUT = "#23252A"`, viewfinder/preview/log wells `BG_WELL = "#0A0B0D"`. Keep `QScrollArea` (`QScrollArea, QScrollArea > QWidget, QScrollArea > QWidget > QWidget`) and `QStackedWidget` at `BG_ROOT`.
+- **Accent:** Brand burnt orange `ACCENT = "#E85D1A"`, `ACCENT_HOVER = "#FF6E2E"`, `ACCENT_PRESSED = "#C94D12"`, `ACCENT_LIGHT = "#FF9149"`, `ACCENT_TINT = "#331A0D"`; Apple/Fuji system statuses `OK = "#30D158"`, `WARN = "#FF9F0A"`, `ERR = "#FF453A"`, `IDLE = "#63666E"`.
+- **Custom Controls (`ui_widgets.py`):** `ToggleSwitch` (macOS pill switch subclassing `QCheckBox` for `QSettings` compatibility), `SegmentedBar` (recessed pill tab/mode switcher synced with hidden `QTabBar`), `ExposureTile` (XApp `Aperture` / `Shutter` / `EV` readout deck), floating translucent capsule HUD in `LiveViewWidget`.
+- **No divider lines:** Keep `border: none` on headers, cards, dock bars, `QGroupBox`, `QStatusBar`, `QStatusBar::item`, `QSplitter::handle { background: transparent; }`, and `QTabBar { qproperty-drawBase: 0; }`. Always call `app.setStyle("Fusion")` and `apply_dark_titlebar(window)` (Windows 10/11 dark titlebar via `dwmapi`).
+- **Gallery preview (`x100vi_gallery.py`):** Resizable right panel (`minimumWidth 440`, `5:4` splitter stretch, `gal_preview` stretch `1`, `_update_preview_pixmap()` on resize and splitter move).
 
 ## Hardware & Protocol Invariants (X100VI FW 01.31)
 - **Dual Wi-Fi setup:** `WiFi` (`Intel(R) Wi-Fi 7 BE200 320MHz`) stays on internet (`ArtDanWifi5G`); `WiFi 6` (`TP-LINK Wireless USB Adapter`) is auto-selected for hidden `FUJIFILM-X100VI` (`192.168.0.1`).
