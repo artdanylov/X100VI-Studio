@@ -22,9 +22,9 @@ Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired de
 
 ### 🖼 Wireless Gallery & SD Card Import
 - **Browse Your SD Card Wirelessly:** View photos and videos straight from your camera without pulling the SD card.
-- **Smart Filters:** Filter by JPEG, RAW, Video, star rating, capture date, or "New only".
+- **Smart Filters:** Filter by JPEG, RAW, Video, star rating, capture date, or hide files you already have.
 - **Rate Photos on Camera:** Assign `1–5★` star ratings directly onto your X100VI SD card.
-- **Easy Import:** Download full-resolution files, fast previews, or sync only new shots in one click.
+- **Easy Import:** Download full-resolution files into folders by capture date; files you already have are skipped.
 
 ### Coming Soon
 - **Automation Suite** (Timelapse / Holy Grail, Timed Bulb for Astro & ND filters, Extended HDR & 20-Film-Sim Bracketing, Motion & Focus Traps)
@@ -46,7 +46,7 @@ Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired de
 <summary><b>For Developers — Architecture & Building from Source</b></summary>
 
 ### Technical Stack
-- **UI & Protocol:** Python 3.13 + PySide6 (Qt 6), custom Fujifilm XApp PTP/IP client (`55740`/`55741`/`55742`), NumPy-free `QImage` focus peaking & histogram.
+- **UI & Protocol:** Python 3.13 + pywebview (Edge WebView2) + HTML/CSS/JS, custom Fujifilm XApp PTP/IP client (`55740`/`55741`/`55742`), Pillow + NumPy focus peaking & histogram.
 - **Bluetooth Helper (`FujiBlePair.cs`):** C# WinRT BLE daemon handling `FujifilmSecure` encrypted pairing, time/geotag sync, shutter/bulb commands, and Wi-Fi AP trigger (`0x04`).
 - **USB Helper (`FujiUsbMtp.cs`):** C# Windows WPD/MTP pass-through helper (inbox Windows driver, no Zadig required).
 - **Verified Hardware:** FUJIFILM X100VI (`FF230003`, Firmware `01.31`) on Windows 11 x64.
@@ -54,8 +54,7 @@ Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired de
 ### Run & Build
 ```bat
 :: Run from source
-run_liveview.bat
-run_gallery.bat
+run_studio.bat
 
 :: Build single-exe portable release (dist\X100VI_Studio_win64.zip)
 build_release.bat
