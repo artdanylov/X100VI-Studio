@@ -1,52 +1,67 @@
 # X100VI Studio
 
-**Expands FUJIFILM X100VI capabilities on Windows 11 — wireless Live View "tethering", remote Photo & Video control, and SD card gallery over Bluetooth and Wi-Fi.**
+Use your FUJIFILM X100VI from your Windows PC, no cable needed. See the live picture on your monitor, take photos, record video and copy files from the SD card, all over Bluetooth and Wi-Fi.
 
-While Fujifilm limits the X100VI quite heavily on desktop, I'm trying to implement every possible feature to deliver the best wireless tethering experience the camera allows.
+Fujifilm makes XApp for phones and tablets, but not for computers, and the X100VI doesn't support wired tethering either. So I'm building my own app, and I'm trying to add every feature the camera lets me use.
 
-**Created by:** Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com))
+Made by Artem Danylov ([www.artdanylov.com](https://www.artdanylov.com)). If you like the app, you can [buy me a coffee](https://artdanylov.com/donate) :)
 
----
+**[Download the latest version](https://github.com/artdanylov/X100VI-Studio/releases/latest)**
 
-## What It Does
+## What you can do with it
 
-Fujifilm only makes **XApp** for phones, and the X100VI doesn't support wired desktop tethering. **X100VI Studio** brings the wireless XApp experience to your Windows screen — and adds helpful tools you don't get on a phone:
+### Shoot from your computer
 
-### 📷 Live View & Remote Shooting
-- **Big-Screen Live View:** See your camera's live image right on your Windows monitor over Wi-Fi.
-- **Photo & Video Modes:** Switch between Photo and Movie with one click and start/stop video recording wirelessly (with the camera's video crop frame shown on screen).
-- **Click-to-Focus & Shoot:** Click anywhere on the image to focus, `Ctrl+Click` to focus and shoot, or right-click to release focus.
-- **Full Camera Controls:** Change **Film Simulations**, White Balance & **Kelvin temperature**, ISO, Aperture, Shutter Speed, Exposure Compensation, AE/AF Lock, and Self-timer directly from your PC.
-- **Focus & Framing Tools:** Built-in **Focus Peaking**, zoom **Loupe** (scroll mouse wheel to zoom), live **Sharpness Meter**, **Histogram** with highlight/shadow clipping warnings, and framing grids (`Rule of Thirds`, `Golden Ratio`, `Square`, `16:9`, `9:16`, `2.39:1`).
-- **Keep Your Internet Online:** If your PC has a second USB Wi-Fi adapter, X100VI Studio uses it for the camera so your main Wi-Fi stays connected to the internet.
+Your monitor becomes the viewfinder. Click on the picture and the camera focuses there and holds it. Click again to let go. It works just like tapping in XApp. Then take the photo, or switch to Movie and start recording.
 
-### 🖼 Wireless Gallery & SD Card Import
-- **Browse Your SD Card Wirelessly:** View photos and videos straight from your camera without pulling the SD card.
-- **Smart Filters:** Filter by JPEG, RAW, Video, star rating, capture date, or hide files you already have.
-- **Rate Photos on Camera:** Assign `1–5★` star ratings directly onto your X100VI SD card.
-- **Easy Import:** Download full-resolution files into folders by capture date; files you already have are skipped.
+You can also change most settings without touching the camera:
 
-### Coming Soon
-- **Automation Suite** (Timelapse / Holy Grail, Timed Bulb for Astro & ND filters, Extended HDR & 20-Film-Sim Bracketing, Motion & Focus Traps)
-- **Visual Fuji Recipe Studio & USB RAW Converter**
+- film simulation and white balance
+- aperture, shutter speed, ISO and exposure compensation
+- self-timer and AE/AF lock
 
----
+For long exposures, turn the shutter dial to B, type in how many seconds you want and press Start.
 
-## How to Start (Windows 11)
+To help you get the shot right, there is a histogram that warns you about lost highlights and shadows, a loupe for checking details (zoom with the mouse wheel), a sharpness meter, and framing guides from the rule of thirds to 2.39:1.
 
-1. Download **`X100VI_Studio_win64.zip`** from the [Releases page](https://github.com/artdanylov/X100VI-Studio/releases/latest) and extract it anywhere.
-2. Turn on your **FUJIFILM X100VI** with **Bluetooth ON**.
-   - *First time connecting?* Open **Bluetooth/Smartphone Setting → Pairing Registration** on your camera.
-3. Run **`X100VI_Studio.exe`**, pick **Live View & Shoot** or **Gallery & SD Import**, and click **Connect**.
-   - *Tip:* To adjust Shutter, ISO, and Exposure Compensation from your PC, set the camera's Shutter & ISO dials to **`A`** and the Exposure Compensation dial to **`C`**.
+### Get your photos off the camera
+
+Browse the SD card without taking it out of the camera. Filter by file type, date or stars, rate your photos, and download the ones you want in full resolution: JPG, RAW and video.
+
+The app sorts them into folders by the day you took them and skips the files you already have.
+
+## Getting started
+
+1. Download `X100VI_Studio_win64.zip` from the [Releases page](https://github.com/artdanylov/X100VI-Studio/releases/latest) and extract it anywhere you like.
+2. Turn on the camera and make sure its Bluetooth is on. If this is your first time connecting, open **Bluetooth/Smartphone Setting → Pairing Registration** on the camera.
+3. Run `X100VI_Studio.exe`, choose **Live View & Shoot** or **Gallery & SD Import**, and click **Connect**.
+
+If you want to change shutter speed, ISO and exposure compensation from your PC, set the shutter and ISO dials to **A** and the exposure compensation dial to **C**. The dials on the camera always win.
+
+## Good to know
+
+- **Your internet:** with one Wi-Fi adapter, your PC leaves your home Wi-Fi while it's connected to the camera. The app reconnects it when you close it. If you add a second USB Wi-Fi adapter, the app uses that one for the camera and you stay online.
+- **Power switch:** Live View needs the camera switched on. The gallery also works with the switch at OFF, if "Connect while power off" is enabled on the camera.
+- **Focus in Movie:** the camera focuses by itself, same as with XApp. Set the focus switch to C if you want it to keep focusing while you record.
+- **What the camera doesn't allow over Wi-Fi:** deleting files and setting the white balance in Kelvin.
+- **Updating from 1.1.1:** the Update button in that version is broken, so please download the new one by hand. Sorry about that!
+
+I test the app on Windows 11 with an X100VI on firmware 01.31.
+
+## What I'm working on
+
+- Timelapses, including day to night, and series of long exposures for stars and ND filters
+- Bracketing for HDR, or one shot in all 20 film simulations
+- Photos triggered by motion or focus
+- A visual editor for Fuji recipes, and RAW conversion over USB
 
 ---
 
 <details>
-<summary><b>For Developers — Architecture & Building from Source</b></summary>
+<summary><b>For developers: how it works and how to build it</b></summary>
 
 ### Technical Stack
-- **UI & Protocol:** Python 3.13 + pywebview (Edge WebView2) + HTML/CSS/JS, custom Fujifilm XApp PTP/IP client (`55740`/`55741`/`55742`), Pillow + NumPy focus peaking & histogram.
+- **UI & Protocol:** Python 3.13 + pywebview (Edge WebView2) + HTML/CSS/JS, custom Fujifilm XApp PTP/IP client (`55740`/`55741`/`55742`), Pillow + NumPy histogram & sharpness.
 - **Bluetooth Helper (`FujiBlePair.cs`):** C# WinRT BLE daemon handling `FujifilmSecure` encrypted pairing, time/geotag sync, shutter/bulb commands, and Wi-Fi AP trigger (`0x04`).
 - **USB Helper (`FujiUsbMtp.cs`):** C# Windows WPD/MTP pass-through helper (inbox Windows driver, no Zadig required).
 - **Verified Hardware:** FUJIFILM X100VI (`FF230003`, Firmware `01.31`) on Windows 11 x64.
